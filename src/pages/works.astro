@@ -1,0 +1,198 @@
+---
+import Desktop from '../layouts/Desktop.astro'
+import Icon from '../components/Icon.astro'
+import { works } from '../works'
+import '../styles/works.css'
+const samples = [
+  ['sabidb>', 'SELECT 1;', '1', 'sabidb>'],
+  ['UEFI>', 'boot', 'x86_64 · C++', 'mikanos>'],
+  ['>>', 'let x = 6 * 7;', '42', '>>'],
+  ['~ $', 'echo $SHELL', '/bin/zsh', '~ $'],
+  ['VRM>', 'asynct.vrm', 'VRoid Studio', 'VRM>'],
+  ['~ $', 'npm run dev', 'Astro · WebGL2 · MDX', '~ $'],
+]
+---
+
+<Desktop
+  title="Works"
+  description="Selected engineering projects by asynct: sabidb, mikanos, monkey-lang, dotfiles, asynct(VRM), and asynct.tokyo."
+  ogImage="/og/works.png"
+>
+  <div class="toolbar">
+    <a aria-label="Previous project" href={'#' + works.at(-1)!.id}>
+      ←
+    </a>
+    <a aria-label="Next project" href="#mikanos">
+      →
+    </a>
+    <a aria-label="Up to home" href="/">
+      ↑
+    </a>
+    <span>/works</span>
+  </div>
+  <div class="explorer">
+    {works.map(({ id, title, summary, url, provider, media }, i) => (
+      <div class="entry">
+        <a
+          class="pick"
+          href={'#' + id}
+          id={id}
+          aria-controls={'panel-' + id}
+          style={'grid-row:' + (i + 1)}
+        >
+          <Icon name={id} />
+          {id === 'mikanos' && <Icon name="orange" />}
+          {id === 'async_vrm' && <Icon name="headset" />}
+          <span>{title}</span>
+        </a>
+        <article id={'panel-' + id} aria-labelledby={id}>
+          <div class="terminal" aria-hidden="true">
+            <div>
+              <em>{samples[i][0]}</em> <strong>{samples[i][1]}</strong>
+              <br />
+              {samples[i][2]}
+              <br />
+              <em>{samples[i][3]}</em> <b class="cursor">_</b>
+            </div>
+            <span>
+              <Icon name={id} />
+            </span>
+          </div>
+          <h2>{title}</h2>
+          <p>{summary}</p>
+          <a class="visit" href={url}>
+            View on {provider}
+          </a>
+          {media && (
+            <div class="work-media-wrap">
+              <div class="work-media-label" aria-hidden="true">
+                <span>Preview</span>
+                <span class="work-scroll-hint">↓ scroll</span>
+              </div>
+              <figure class="work-media">
+                <img
+                  src={media.src}
+                  alt={media.alt}
+                  width={media.width}
+                  height={media.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            </div>
+          )}
+        </article>
+      </div>
+    ))}
+  </div>
+  <div class="terminal summary-strip" aria-hidden="true">
+    <div>
+      <em>sabidb&gt; SELECT 1;</em>
+    </div>
+    <span>
+      <Icon name="sabidb" />
+    </span>
+  </div>
+  <div class="count">{works.length} items</div>
+</Desktop>
+<script>
+  const list = document.querySelector<HTMLElement>('.explorer')!
+  const choices = Array.from(list.querySelectorAll<HTMLAnchorElement>('.pick'))
+  const [prev, next] =
+    document.querySelectorAll<HTMLAnchorElement>('.toolbar a')
+  const aliases: Record<string, string> = {
+    'asynct(vrm)': 'async_vrm',
+    asynctvrm: 'async_vrm',
+    'asynct-vrm': 'async_vrm',
+    'asynct.tokyo': 'portfolio',
+    'asynctp.tokyo': 'portfolio',
+    asyncttokyo: 'portfolio',
+  }
+  const mobile = matchMedia('(max-width: 760px)')
+  const syncScrollCue = (article: HTMLElement) => {
+    const scrollable = article.scrollHeight > article.clientHeight + 8
+    const atBottom =
+      article.scrollTop + article.clientHeight >= article.scrollHeight - 8
+    article.dataset.scrollable = String(scrollable)
+    article.dataset.scrolledBottom = String(!scrollable || atBottom)
+  }
+  const articles = Array.from(list.querySelectorAll<HTMLElement>('article'))
+  for (const art of articles) {
+    art.addEventListener('scroll', () => syncScrollCue(art), { passive: true })
+    art
+      .querySelectorAll<HTMLImageElement>('img')
+      .forEach((img) =>
+        img.addEventListener('load', () => syncScrollCue(art), { once: true }),
+      )
+  }
+  function select(reveal = false) {
+    let key = location.hash.slice(1).toLowerCase()
+    try {
+      key = decodeURIComponent(key)
+    } catch {}
+    const index = Math.max(
+      0,
+      choices.findIndex((a) => a.id === (aliases[key] ?? key)),
+    )
+    const pick = choices[index]
+    for (const a of choices) {
+      const active = a === pick
+      a.setAttribute('aria-expanded', String(active))
+      const art = a.nextElementSibling as HTMLElement
+      art.toggleAttribute('hidden', !active)
+      if (active) {
+        art.scrollTop = 0
+      }
+    }
+    prev.href = choices.at(index - 1)!.hash
+    next.href = choices[(index + 1) % choices.length].hash
+    list.classList.add('ready')
+    const activeArticle = pick.nextElementSibling as HTMLElement
+    requestAnimationFrame(() => syncScrollCue(activeArticle))
+    if (reveal && mobile.matches) {
+      const panel = pick.parentElement!
+      if (
+        panel.getBoundingClientRect().bottom > window.innerHeight - 94 ||
+        panel.getBoundingClientRect().top < 52
+      )
+        panel.scrollIntoView({ block: 'nearest' })
+    }
+  }
+  select(!!location.hash)
+  mobile.addEventListener('change', () => select())
+  window.addEventListener('hashchange', () => select(true))
+  window.addEventListener('popstate', () => select(true))
+  document
+    .querySelectorAll<HTMLAnchorElement>('.pick,.toolbar a[href^="#"]')
+    .forEach((a) => {
+      a.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+          return
+        event.preventDefault()
+        if (mobile.matches && a.getAttribute('aria-expanded') === 'true') {
+          a.setAttribute('aria-expanded', 'false')
+          a.nextElementSibling!.setAttribute('hidden', '')
+          return
+        }
+        if (location.hash !== a.hash) history.pushState(null, '', a.hash)
+        select(true)
+      })
+    })
+  choices.forEach((a, i) =>
+    a.addEventListener('keydown', (e) => {
+      const target = (
+        {
+          ArrowDown: (i + 1) % choices.length,
+          ArrowUp: (i + choices.length - 1) % choices.length,
+          Home: 0,
+          End: choices.length - 1,
+          ' ': i,
+        } as Record<string, number>
+      )[e.key]
+      if (typeof target !== 'number') return
+      e.preventDefault()
+      choices[target].focus({ preventScroll: true })
+      choices[target].click()
+    }),
+  )
+</script>

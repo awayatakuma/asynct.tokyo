@@ -1,0 +1,57 @@
+---
+import fs from 'node:fs'
+import path from 'node:path'
+import matter from 'gray-matter'
+import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri'
+import Desktop from '../layouts/Desktop.astro'
+import '../styles/blog.css'
+
+const termsPath = path.resolve(process.cwd(), 'src/contents/terms.mdx')
+const raw = fs.readFileSync(termsPath, 'utf8')
+const { data, content } = matter(raw)
+const processor = await createSatteriMarkdownProcessor({
+  shikiConfig: { theme: 'tokyo-night' },
+})
+// Strip the top `# ...` heading since it's rendered in the frontmatter header
+const body = content.trimStart().replace(/^#\s+.+\r?\n+/, '')
+const rendered = await processor.render(body)
+const title = String(data.title || '利用規約・プライバシーポリシー')
+const updatedAt = String(data.updatedAt || '2025-07-06')
+const summary = String(
+  data.summary || '本サイトの利用規約とプライバシーポリシーについて',
+)
+---
+
+<Desktop
+  title="Terms"
+  icon="blog"
+  current="Terms"
+  pageClass="page-blog"
+  description={summary}
+  ogImage="/og/default.png"
+  loadJpFont
+>
+  <div class="blog-shell">
+    <div class="blog-post-bar">
+      <a class="blog-back-btn" href="/">← Back to Home</a>
+      <span class="blog-count">Updated: {updatedAt}</span>
+    </div>
+
+    <article class="blog-article">
+      <div class="blog-file-bar">
+        <span class="blog-file-path">FILE: /terms.md</span>
+        <span class="blog-file-meta">UTF-8 · LF · {updatedAt}</span>
+      </div>
+      <div class="blog-article-inner">
+        <div class="blog-article-header">
+          <div class="blog-article-kicker">
+            <span class="blog-article-emoji" aria-hidden="true">📜</span>
+            <time datetime={updatedAt}>Updated {updatedAt}</time>
+          </div>
+          <h2 class="blog-article-title">{title}</h2>
+        </div>
+        <div class="blog-prose" set:html={rendered.code} />
+      </div>
+    </article>
+  </div>
+</Desktop>

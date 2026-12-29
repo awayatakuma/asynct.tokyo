@@ -1,0 +1,464 @@
+---
+const steps = Array.from({ length: 16 }, (_, i) => i)
+// Adjacent arches share a capital. Bases follow the tiled deck's perspective.
+const columns = [1148, 1246, 1374, 1540].map((x) => ({
+  x,
+  top: 311 - (x - 1148) * 0.27,
+  base: 462 + (x - 1148) * 0.19,
+  width: 0.53 + (x - 1148) * 0.0013,
+}))
+const leaves = Array.from({ length: 13 }, (_, i) => i)
+// Pointy leaflets grow along a curved frond, rather than from a single point.
+const fronds = [
+  'translate(-48 15) rotate(-4) scale(1.1 .92)',
+  'translate(-26 7) rotate(42) scale(.65 .87)',
+  'translate(8 20) rotate(71) scale(.49 .63)',
+]
+---
+
+<svg
+  class="scenery"
+  aria-hidden="true"
+  viewBox="0 0 1440 810"
+  preserveAspectRatio="none"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#918cef" />
+      <stop offset=".42" stop-color="#d1aafa" />
+      <stop offset=".78" stop-color="#ffbbd9" />
+      <stop offset="1" stop-color="#ffdbac" />
+    </linearGradient>
+    <linearGradient id="pool" x2="0" y2="1">
+      <stop stop-color="#978afa" />
+      <stop offset=".25" stop-color="#62c2fc" />
+      <stop offset=".64" stop-color="#28d5eb" />
+      <stop offset="1" stop-color="#63e7ec" />
+    </linearGradient>
+    <linearGradient id="cloud" x2="0" y2="1">
+      <stop stop-color="#fff0cd" />
+      <stop offset=".6" stop-color="#ffc9d9" />
+      <stop offset="1" stop-color="#f0a6e7" />
+    </linearGradient>
+    <linearGradient id="wall" x2=".3" y2="1">
+      <stop stop-color="#fff9eb" />
+      <stop offset=".7" stop-color="#ffdfef" />
+      <stop offset="1" stop-color="#e9bdff" />
+    </linearGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#846ed2" />
+      <stop offset="1" stop-color="#ca98f2" />
+    </linearGradient>
+    <pattern
+      id="tiles"
+      width="64"
+      height="64"
+      patternUnits="userSpaceOnUse"
+      patternTransform="matrix(1 .29 -1 .29 0 0)"
+    >
+      <rect width="64" height="64" fill="#ffebf8" />
+      <path fill="#c19cef" d="M0 0h32v32H0zm32 32h32v32H32z" />
+    </pattern>
+    <pattern id="foam" width="240" height="100" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke-linejoin="round">
+        {[12, 4, 1.7].map((width, i) => (
+          <path
+            d="M-1 0L60 19L120 0 180 22 241 0M0 0L-1 0M-1 50L60 19 120 51 180 22 241 50M-1 50L54 78 120 51 177 82 241 50M-1 100L54 78 120 100 177 82 241 100"
+            stroke={['#acfaff', '#fff4ee', '#fff'][i]}
+            opacity={[0.37, 0.82, 1][i]}
+            stroke-width={width}
+          />
+        ))}
+      </g>
+      <path
+        fill="white"
+        d="M38 19L56 16 60 10 64 16 81 19 64 22 60 30 55 22Z M160 81l14-3 3-6 5 6 14 4-15 2-4 5-3-5Z"
+      />
+    </pattern>
+    <pattern id="mobile-foam" href="#foam" patternTransform="scale(1.65 .34)" />
+    <filter id="ripples" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence
+        baseFrequency=".014 .056"
+        numOctaves="2"
+        seed="6"
+        result="noise"
+      />
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="noise"
+        scale="17"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+    </filter>
+    <filter id="cloudEdges" x="-15%" y="-35%" width="130%" height="170%">
+      <feTurbulence
+        baseFrequency=".048"
+        numOctaves="3"
+        seed="11"
+        result="billows"
+      />
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="billows"
+        scale="19"
+        xChannelSelector="R"
+        yChannelSelector="B"
+      />
+    </filter>
+    <filter id="mobile-waves" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence
+        baseFrequency=".012 .105"
+        numOctaves="2"
+        seed="5"
+        result="ripple"
+      />
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="ripple"
+        scale="6"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+    </filter>
+    <filter id="grain">
+      <feTurbulence baseFrequency=".6" numOctaves="3" stitchTiles="stitch" />
+    </filter>
+    <g id="puff" filter="url(#cloudEdges)">
+      <path
+        fill="url(#cloud)"
+        d="M0 66Q8 56 30 57Q34 46 49 50Q58 33 83 36Q83 19 104 21Q115 -4 141 6Q167 -10 180 17Q211 12 215 36Q239 30 245 50Q271 45 282 59L317 66Z"
+      />
+      <path
+        fill="#ffe8d0"
+        d="M37 54Q42 46 52 50Q58 33 83 36Q83 19 104 21Q115 -4 141 6Q167 -10 180 17L150 11 157 20 130 14 112 28 110 34 88 35 91 45 64 43Z"
+      />
+      <path
+        fill="#ffdae1"
+        d="M-26 69h113v3H-26zm195-18 12-8 14 2 3-6 13 12zm14 26h102v3H183z"
+      />
+    </g>
+    <linearGradient id="depth" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity="0" />
+      <stop offset=".32" stop-color="white" stop-opacity=".12" />
+      <stop offset=".63" stop-color="white" />
+    </linearGradient>
+    <mask
+      id="near-water"
+      maskUnits="userSpaceOnUse"
+      x="0"
+      y="409"
+      width="1440"
+      height="401"
+    >
+      <rect y="409" width="1440" height="401" fill="url(#depth)" />
+    </mask>
+    <linearGradient id="bay" x2="0" y2="1">
+      <stop stop-color="#9952be" />
+      <stop offset=".22" stop-color="#493399" />
+      <stop offset=".72" stop-color="#292575" />
+      <stop offset="1" stop-color="#13194a" />
+    </linearGradient>
+    <pattern id="glints" width="218" height="53" patternUnits="userSpaceOnUse">
+      <path
+        fill="#7ee9ff"
+        d="M0 4h40v2H0zM62 22h56v2H62zM154 40h35v3h-35zM185 5h33v1h-33zM28 45h33v2H28z"
+      />
+      <path
+        fill="#ff86df"
+        d="M106 10h46v2h-46zM9 29h55v2H9zM190 32h24v2h-24zM79 51h20v2H79z"
+      />
+    </pattern>
+    <g id="arch">
+      <path fill="url(#shade)" d="M0 0H160V185H144C144 42 32 48 32 185H0Z" />
+      <path
+        fill="url(#wall)"
+        stroke="#b489e7"
+        stroke-width="3"
+        d="M0 0H160V185H140C140 27 20 27 20 185H0Z"
+      />
+      <path fill="#fff4f8" d="M0 5H160V14H0z" />
+    </g>
+    <g id="column">
+      <path fill="url(#wall)" d="M-17 0H17V235H-17Z" />
+      <path fill="#c999e7" d="M6 0H17V235H6Z" />
+      <path
+        fill="#fff0f5"
+        stroke="#c398e4"
+        stroke-width="3"
+        d="M-25 -4H25V14H-25ZM-25 217H25V239H-25Z"
+      />
+      <path fill="#e3bbf2" d="M-21 18H21V27H-21ZM-21 206H21V216H-21Z" />
+    </g>
+  </defs>
+  <g class="horizon day">
+    <path fill="url(#sky)" d="M0 0H1440V430H0Z" />
+    <g class="clouds-high">
+      <use href="#puff" transform="translate(525 57) scale(1.05)" />
+      <use href="#puff" transform="translate(1045 54) scale(.93 1.06)" />
+    </g>
+    <g class="clouds-low">
+      <use href="#puff" transform="translate(-72 272) scale(1.18 .95)" />
+      <use href="#puff" transform="translate(280 234) scale(.6)" />
+      <use href="#puff" transform="translate(920 239) scale(1.8 1.3)" />
+    </g>
+    <path
+      fill="#ba96e5"
+      d="M0 390L41 376 54 378 118 362 143 374 217 355 354 387 690 366 982 390 1120 353 1170 361 1268 328 1314 351 1360 342 1440 366V430H0Z"
+    />
+    <path
+      fill="#8e86dc"
+      d="M0 383L84 403 125 393 193 382 252 401 347 390 664 404 965 407 1078 392 1119 399 1200 372 1285 398 1359 386 1440 359V427H0Z"
+    />
+  </g>
+  <image
+    class="horizon night"
+    href="/city.svg"
+    width="1440"
+    height="410"
+    preserveAspectRatio="none"
+  />
+  <g class="horizon night night-stars" aria-hidden="true">
+    <g class="twinkle-a">
+      <path
+        fill="#d6f8ff"
+        d="M82 75h5v-6h2v6h5v2h-5v6h-2v-6h-5zM924 75h5v-6h2v6h5v2h-5v6h-2v-6h-5zM361 143h3v-4h2v4h3v2h-3v4h-2v-4h-3z"
+      />
+      <path
+        fill="#fff2ff"
+        d="M184 97h3v3h-3zM676 34h3v3h-3zM1097 34h3v3h-3zM25 47h3v3h-3z"
+      />
+    </g>
+    <g class="twinkle-b">
+      <path
+        fill="#d6f8ff"
+        d="M503 75h5v-6h2v6h5v2h-5v6h-2v-6h-5zM782 143h3v-4h2v4h3v2h-3v4h-2v-4h-3zM1195 56h3v-4h2v4h3v2h-3v4h-2v-4h-3z"
+      />
+      <path
+        fill="#ffd6f6"
+        d="M255 34h3v3h-3zM446 47h3v3h-3zM867 47h3v3h-3zM1008 118h3v3h-3z"
+      />
+    </g>
+  </g>
+  <g class="water">
+    <path class="surface" fill="url(#pool)" d="M0 409H1440V810H0Z" />
+    <g class="night">
+      <image
+        href="/city.svg"
+        width="1440"
+        height="410"
+        preserveAspectRatio="none"
+        transform="translate(0 819) scale(1 -1)"
+        opacity=".38"
+        filter="url(#ripples)"
+      />
+    </g>
+    <g class="distant-water">
+      {steps.map((i) => (
+        <path
+          d={`M0 ${412 + i * 2 + i * i * 0.34}h1440`}
+          stroke={i % 3 ? '#ffc5e3' : '#ecffff'}
+          opacity={0.53 - i * 0.027}
+          stroke-dasharray="60 19 142 28 77 49"
+          stroke-dashoffset={i * 71}
+          stroke-width={1 + i * 0.12}
+        />
+      ))}
+    </g>
+    <g mask="url(#near-water)">
+      <g class="water-ripples" filter="url(#ripples)">
+        <path
+          class="caustics"
+          fill="url(#foam)"
+          d="M-40 409H1480V840H-40Z"
+          opacity=".85"
+        />
+      </g>
+    </g>
+  </g>
+  <g class="deck">
+    <path
+      fill="#3583d3"
+      stroke="#9c77dc"
+      stroke-width="3"
+      d="M0 625L362 511V546L0 662ZM935 429L1440 542V575L935 454Z"
+    />
+    <path
+      fill="url(#tiles)"
+      stroke="#fff4fc"
+      stroke-width="4"
+      d="M0 611L362 496V522L0 636ZM935 429L1440 441V544Z"
+    />
+    {steps.map((i) => (
+      <path
+        d={`M${i * 24} ${639 - i * 7.6}v22 M${1440 - i * 30} ${546 - i * 6.8}v30`}
+        stroke="#e1c6ff"
+        stroke-width="2"
+      />
+    ))}
+    {columns.slice(0, -1).map(({ x, top }, i) => {
+      const next = columns[i + 1]
+      const dx = next.x - x
+      const height = 114
+      return (
+        <use
+          href="#arch"
+          transform={`matrix(${dx / 160} ${(next.top - top) / 160} 0 ${height / 185} ${x} ${top - height})`}
+        />
+      )
+    })}
+    {columns.map(({ x, top, base, width }) => (
+      <use
+        href="#column"
+        transform={`translate(${x} ${top}) scale(${width} ${(base - top) / 239})`}
+      />
+    ))}
+  </g>
+  <g class="palm" fill="#38578f">
+    {fronds.map((transform) => (
+      <g transform={transform}>
+        <path d="M-15 0Q128 -10 309 111Q151 22 -15 22Z" />
+        {leaves.map((i) => {
+          const x = 17 + i * 21
+          const y = 9 + 0.00113 * x * x
+          const length = (1 - i / 17) * (88 + 14 * Math.sin(i * 2.4))
+          return (
+            <path
+              d={`M${x} ${y} q38 8 58 ${length} q-27 ${14 - length} -74 ${-length}Z`}
+            />
+          )
+        })}
+      </g>
+    ))}
+  </g>
+  <rect width="100%" height="100%" filter="url(#grain)" opacity=".115" />
+</svg>
+
+<style>
+  .night,
+  :global(html[data-scene='night']) :is(.day, .palm, .deck) {
+    display: none;
+  }
+  :global(html[data-scene='night']) .night {
+    display: inline;
+  }
+  :global(html[data-scene='night']) .surface {
+    fill: url(#bay);
+  }
+  :global(html[data-scene='night']) .caustics {
+    fill: url(#glints);
+    opacity: 0.65;
+  }
+  :global(html[data-scene='night']) .distant-water {
+    opacity: 0.58;
+  }
+
+  .clouds-high {
+    animation: cloud-drift-high 9.6s steps(12) infinite alternate;
+  }
+  .clouds-low {
+    animation: cloud-drift-low 12s steps(12) infinite alternate;
+  }
+  .twinkle-a {
+    animation: star-twinkle 3.2s steps(4) infinite alternate;
+  }
+  .twinkle-b {
+    animation: star-twinkle 4.4s steps(4) infinite alternate-reverse;
+  }
+  .water-ripples {
+    animation: pool-shift 4.8s steps(8) infinite alternate;
+    transform-origin: center;
+  }
+  .caustics {
+    animation: caustics-surge 4.8s steps(8) infinite alternate;
+    transform-origin: center;
+  }
+  @keyframes star-twinkle {
+    from {
+      opacity: 0.16;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes cloud-drift-high {
+    from {
+      transform: translate(-14px, 0);
+    }
+    to {
+      transform: translate(14px, -3px);
+    }
+  }
+  @keyframes cloud-drift-low {
+    from {
+      transform: translate(10px, 2px);
+    }
+    to {
+      transform: translate(-10px, -2px);
+    }
+  }
+  @keyframes pool-shift {
+    from {
+      transform: translate(-12px, 0);
+    }
+    to {
+      transform: translate(12px, 4px);
+    }
+  }
+  @keyframes caustics-surge {
+    from {
+      transform: translate(4px, 0);
+    }
+    to {
+      transform: translate(-4px, 3px);
+    }
+  }
+  :global(html[data-water='paused']) .clouds-high,
+  :global(html[data-water='paused']) .clouds-low,
+  :global(html[data-water='paused']) .twinkle-a,
+  :global(html[data-water='paused']) .twinkle-b,
+  :global(html[data-water='paused']) .water-ripples,
+  :global(html[data-water='paused']) .caustics {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not([data-water='running'])) .clouds-high,
+    :global(html:not([data-water='running'])) .clouds-low,
+    :global(html:not([data-water='running'])) .twinkle-a,
+    :global(html:not([data-water='running'])) .twinkle-b,
+    :global(html:not([data-water='running'])) .water-ripples,
+    :global(html:not([data-water='running'])) .caustics {
+      animation: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .horizon {
+      transform: translateY(32px) scaleY(0.21);
+    }
+    .horizon.night {
+      transform: translateY(8px) scaleY(0.16);
+    }
+    :global(html[data-scene='night']) .water {
+      transform: translateY(-679px) scaleY(1.84);
+    }
+    :global(html[data-scene='night']) .water .night {
+      opacity: 0.42;
+    }
+    .water-ripples {
+      filter: url(#mobile-waves);
+    }
+    .caustics {
+      fill: url(#mobile-foam);
+    }
+    .water {
+      transform: translateY(-602px) scaleY(1.75);
+    }
+    .deck {
+      transform: translate(-314px, 26px) scale(1.22, 0.24);
+    }
+    .palm {
+      transform: translateY(32px) scale(1.13, 0.42);
+    }
+  }
+</style>

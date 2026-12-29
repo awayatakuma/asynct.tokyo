@@ -1,0 +1,152 @@
+---
+import Desktop from '../../layouts/Desktop.astro'
+import { getAllPosts, type BlogPost } from '../../lib/blog'
+import '../../styles/blog.css'
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts()
+  return posts.map((post, index) => ({
+    params: { post: post.slug },
+    props: {
+      post,
+      newer: index > 0 ? posts[index - 1] : null,
+      older: index < posts.length - 1 ? posts[index + 1] : null,
+    },
+  }))
+}
+
+interface Props {
+  post: BlogPost
+  newer: BlogPost | null
+  older: BlogPost | null
+}
+
+const { post, newer, older } = Astro.props
+const hasToc = post.headings.length >= 2
+---
+
+<Desktop
+  title={`Blog · ${post.slug}`}
+  icon="blog"
+  current="Blog"
+  pageClass="page-blog"
+  description={post.description || post.title}
+  ogImage={`/og/${post.slug}.png`}
+  ogType="article"
+  loadJpFont
+>
+  <div class="blog-shell">
+    <div class="blog-post-bar">
+      <a class="blog-back-btn" href="/blog">← All posts</a>
+      <span class="blog-count">
+        <time datetime={post.date}>{post.date}</time> · {post.readingMinutes} min
+        read
+      </span>
+    </div>
+
+    <div class:list={['blog-post-grid', !hasToc && 'no-toc']}>
+      <article class="blog-article">
+        <div class="blog-file-bar">
+          <span class="blog-file-path">FILE: /blog/{post.slug}.md</span>
+          <span class="blog-file-meta">
+            UTF-8 · LF · {post.readingMinutes} min
+          </span>
+        </div>
+
+        <div class="blog-article-inner">
+          <div class="blog-article-header">
+            <div class="blog-article-kicker">
+              <span class="blog-article-emoji" aria-hidden="true">
+                {post.emoji}
+              </span>
+              <time datetime={post.date}>{post.date}</time>
+              <span>· {post.readingMinutes} min read</span>
+            </div>
+            <h2 class="blog-article-title">{post.title}</h2>
+            {post.tags.length > 0 && (
+              <div class="blog-article-tags">
+                {post.tags.map((tag) => (
+                  <a
+                    class="blog-tag-pill"
+                    href={`/blog/tag/${encodeURIComponent(tag)}`}
+                  >
+                    #{tag}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {hasToc && (
+            <details class="blog-toc-mobile">
+              <summary>Contents ({post.headings.length})</summary>
+              <ul class="blog-toc-list">
+                {post.headings.map((h) => (
+                  <li class:list={['blog-toc-item', `depth-${h.depth}`]}>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+
+          <div class="blog-prose" set:html={post.html} />
+        </div>
+      </article>
+
+      {hasToc && (
+        <aside class="blog-toc-aside" aria-label="Table of contents">
+          <h3 class="blog-toc-title">Contents</h3>
+          <ul class="blog-toc-list">
+            {post.headings.map((h) => (
+              <li class:list={['blog-toc-item', `depth-${h.depth}`]}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+
+    {(newer || older) && (
+      <nav class="blog-post-nav" aria-label="Adjacent posts">
+        {newer ? (
+          <a class="blog-nav-card prev" href={`/blog/${newer.slug}`}>
+            <span class="blog-nav-label">← Newer</span>
+            <span class="blog-nav-title">{newer.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {older ? (
+          <a class="blog-nav-card next" href={`/blog/${older.slug}`}>
+            <span class="blog-nav-label">Older →</span>
+            <span class="blog-nav-title">{older.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+      </nav>
+    )}
+  </div>
+</Desktop>
+
+<script>
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(
+    '.code-copy-btn',
+  )) {
+    btn.addEventListener('click', async () => {
+      const code = btn.closest('.code-window')?.querySelector('pre code')
+      const text = code?.textContent ?? ''
+      if (!text) return
+      try {
+        await navigator.clipboard.writeText(text)
+        const prev = btn.textContent
+        btn.textContent = 'Copied!'
+        setTimeout(() => {
+          btn.textContent = prev || 'Copy'
+        }, 1400)
+      } catch {}
+    })
+  }
+</script>

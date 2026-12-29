@@ -1,0 +1,152 @@
+---
+import Desktop from '../layouts/Desktop.astro'
+---
+
+<Desktop
+  title="404.exe"
+  icon="about"
+  current="404"
+  pageClass="page-404"
+  description="Page not found on asynctOS."
+  robots="noindex,nofollow"
+  canonical={null}
+  loadJpFont
+>
+  <div class="notfound-shell">
+    <div class="notfound-stage" aria-hidden="true">
+      <div class="notfound-pet"></div>
+    </div>
+    <div class="notfound-info">
+      <p class="notfound-code">ERROR 404 · FILE_NOT_FOUND</p>
+      <h2 class="notfound-title">Page not found</h2>
+      <p class="notfound-desc">
+        指定されたファイルは見つかりませんでした。URL が変更されたか、削除された可能性があります。
+      </p>
+      <div class="notfound-actions">
+        <a class="nf-btn nf-primary" href="/">← Return to Home</a>
+      </div>
+    </div>
+  </div>
+</Desktop>
+
+<style>
+  :global(.page-404 .window) {
+    width: min(62vw, 760px);
+  }
+  .notfound-shell {
+    border: var(--line);
+    border-top: none;
+    border-radius: 0 0 5px 5px;
+    background: var(--paper);
+    padding: clamp(1.1rem, 2.5vw, 2rem);
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1rem, 2.4vw, 1.8rem);
+  }
+  .notfound-stage {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    background: linear-gradient(180deg, #e9ddff 0%, #ffe6f5 100%);
+    border: 2px solid #8a78c4;
+    border-radius: 6px;
+    box-shadow: inset 2px 2px #ffffff;
+    overflow: hidden;
+  }
+  .notfound-pet {
+    width: 152px;
+    height: 190px;
+    background: url('/pet/failed.webp') 0 0 / 1216px 190px no-repeat;
+    animation: pet-failed 1.55s steps(8) infinite;
+  }
+  @keyframes pet-failed {
+    from {
+      background-position-x: 0;
+    }
+    to {
+      background-position-x: -1216px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .notfound-pet {
+      animation: none;
+    }
+  }
+  .notfound-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+  .notfound-code {
+    margin: 0;
+    display: inline-block;
+    width: fit-content;
+    padding: 0.18em 0.55em;
+    border: 1.5px solid #8a78c4;
+    border-radius: 5px;
+    background: #f4ecff;
+    font: 600 0.82rem/1.2 'IBM Plex Mono', monospace;
+    color: #5b4399;
+  }
+  .notfound-title {
+    margin: 0;
+    font: 700 clamp(1.8rem, 3.6vw, 2.6rem)/1.1 var(--pixel);
+    color: var(--ink);
+  }
+  .notfound-desc {
+    margin: 0 0 0.45rem;
+    font:
+      400 0.95rem/1.75 'IBM Plex Sans JP',
+      system-ui,
+      sans-serif;
+    color: #463578;
+  }
+  .notfound-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  .nf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0.4em 0.9em;
+    border: var(--line);
+    border-radius: 7px;
+    font: 600 0.9rem/1.1 'IBM Plex Mono', monospace;
+  }
+  .nf-primary {
+    background: linear-gradient(180deg, #ffc3e7 0%, #f79ad5 100%);
+    box-shadow:
+      inset 2px 2px #ffe8f6,
+      inset -2px -2px #d96db3,
+      2px 2px var(--ink);
+  }
+  @media (hover: hover) {
+    .nf-primary:hover {
+      background: var(--pink);
+    }
+  }
+  @media (max-width: 760px) {
+    :global(.page-404 .window) {
+      width: min(92vw, 480px);
+    }
+    .notfound-shell {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      text-align: center;
+    }
+    .notfound-stage {
+      width: 156px;
+    }
+    .notfound-info {
+      align-items: center;
+    }
+    .notfound-actions {
+      justify-content: center;
+    }
+  }
+</style>

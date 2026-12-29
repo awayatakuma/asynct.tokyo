@@ -1,0 +1,316 @@
+---
+import Scenery from '../components/Scenery.astro'
+import Icon from '../components/Icon.astro'
+import DesktopPet from '../components/DesktopPet.astro'
+import '@fontsource/pixelify-sans/latin-700.css'
+import '@fontsource/ibm-plex-mono/latin-600.css'
+import pixelifyLatinWoff2 from '@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2?url'
+import ibmPlexMonoLatinWoff2 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2?url'
+import '../styles/desktop.css'
+
+interface Props {
+  title: string
+  icon?: string
+  current?: string
+  pageClass?: string
+  description?: string
+  ogImage?: string
+  ogType?: 'website' | 'article'
+  robots?: string
+  canonical?: string | null
+  loadJpFont?: boolean
+}
+
+const {
+  title,
+  icon,
+  current = title,
+  pageClass,
+  description = 'asynctOS — Portfolio & engineering blog by asynct (Software Engineer in Tokyo, Japan).',
+  ogImage = '/og/default.png',
+  ogType = 'website',
+  robots = 'index,follow',
+  canonical,
+  loadJpFont = false,
+} = Astro.props
+const site = 'https://asynct.tokyo'
+const defaultCanonical =
+  site +
+  (Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\/$/, ''))
+const canonicalUrl =
+  canonical === null
+    ? null
+    : canonical
+      ? canonical.startsWith('http')
+        ? canonical
+        : site + canonical
+      : defaultCanonical
+const ogUrl = canonicalUrl ?? defaultCanonical
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : site + ogImage
+const links: ReadonlyArray<readonly [string, string]> = [
+  ['Home', '/'],
+  ['About', '/about'],
+  ['Works', '/works'],
+  ['Blog', '/blog'],
+  ['GitHub', 'https://github.com/awayatakuma'],
+]
+const titleIcon = icon ?? title.toLowerCase()
+const pathLabel =
+  Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\/$/, '')
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="robots" content={robots} />
+    <meta name="description" content={description} />
+    <title>{title} · asynctOS</title>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={pixelifyLatinWoff2}
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={ibmPlexMonoLatinWoff2}
+      crossorigin
+    />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <link rel="alternate" type="application/rss+xml" title="asynctOS Blog RSS" href="/feed.xml" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="asynctOS" />
+    <meta property="og:title" content={`${title} · asynctOS`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={ogUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={`${title} · asynctOS`} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    {loadJpFont && (
+      <>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;600;700&display=swap"
+          media="print"
+          data-async-font
+        />
+        <noscript>
+          <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;600;700&display=swap"
+          />
+        </noscript>
+      </>
+    )}
+    <script is:inline>
+      // Match the Tokyo clock before first paint.
+      // Precedence: explicit ?scene=day|night URL param > sessionStorage > Tokyo clock.
+      const tokyoClock = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Tokyo',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+      function readSessionScene() {
+        try {
+          const saved = sessionStorage.getItem('asynctos:scene')
+          return saved === 'day' || saved === 'night' ? saved : null
+        } catch {
+          return null
+        }
+      }
+      // Reset session theme override on explicit browser reload.
+      try {
+        const nav = performance.getEntriesByType('navigation')[0]
+        if (nav && nav.type === 'reload') {
+          sessionStorage.removeItem('asynctos:scene')
+        }
+      } catch {}
+      function updateClock() {
+        const time = tokyoClock.format(new Date())
+        const clock = document.querySelector('time')
+        if (clock) clock.textContent = time
+        const hour = Number(time.slice(0, 2))
+        const urlScene = new URLSearchParams(location.search).get('scene')
+        const sessionScene = readSessionScene()
+        document.documentElement.dataset.scene =
+          urlScene === 'day' || urlScene === 'night'
+            ? urlScene
+            : sessionScene
+              ? sessionScene
+              : hour < 6 || hour >= 18 ? 'night' : 'day'
+      }
+      const asyncFont = document.querySelector('link[data-async-font]')
+      if (asyncFont) {
+        if (asyncFont.sheet) asyncFont.media = 'all'
+        else asyncFont.addEventListener('load', () => { asyncFont.media = 'all' }, { once: true })
+      }
+      updateClock()
+      if (document.documentElement.dataset.scene === 'night') {
+        const preload = document.createElement('link')
+        preload.rel = 'preload'
+        preload.as = 'image'
+        preload.href = '/city.svg'
+        preload.setAttribute('fetchpriority', 'high')
+        document.head.appendChild(preload)
+      }
+      window.addEventListener('pageshow', updateClock)
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) updateClock()
+      })
+      setInterval(updateClock, 15000)
+      try {
+        const saved = localStorage.getItem('asynctos:water')
+        if (saved === 'paused' || saved === 'running') {
+          document.documentElement.dataset.water = saved
+        }
+      } catch {}
+    </script>
+  </head>
+  <body class={pageClass}>
+    <Scenery />
+    <header>
+      <a class="brand" href="/">
+        <Icon name="turtle" />
+        asynctOS
+      </a>
+      <nav aria-label="Menu">
+        {links.slice(0, 4).map(([label, url]) => (
+          <a href={url} aria-current={current === label ? 'page' : undefined}>
+            {label}
+          </a>
+        ))}
+      </nav>
+      <div class="header-meta">
+        <button
+          type="button"
+          class="water-toggle"
+          aria-pressed="true"
+          aria-label="Pause water animation"
+          title="Pause water animation"
+        >
+          <Icon name="wave" />
+        </button>
+        <time aria-label="Tokyo time">JST</time>
+      </div>
+    </header>
+    <nav class="shortcuts" aria-label="Desktop">
+      {links.map(([label, url]) => (
+        <a href={url} aria-current={label === current ? 'page' : undefined}>
+          <Icon name={label.toLowerCase()} />
+          <span>
+            {label}
+            {label === 'GitHub' && <b class="link-mark" aria-hidden="true"></b>}
+          </span>
+        </a>
+      ))}
+    </nav>
+    <main>
+      <section class="window" aria-label={title}>
+        <h1>
+          <Icon name={titleIcon} />
+          {title}
+          {current !== 'Home' && (
+            <a href="/" aria-label="Close and go home">
+              ×
+            </a>
+          )}
+        </h1>
+        <slot />
+      </section>
+    </main>
+    <footer>
+      <span>◆ asynct.tokyo{pathLabel}</span>
+      <a class="copyright-egg" href="/avatar">© asynct</a>
+      <a href="/feed.xml">RSS</a>
+      <a href="/terms">Terms</a>
+    </footer>
+    <DesktopPet />
+    <script>
+      const waterToggle =
+        document.querySelector<HTMLButtonElement>('.water-toggle')
+      if (waterToggle) {
+        const STORAGE_KEY = 'asynctos:water'
+        const reducedMotion = window.matchMedia(
+          '(prefers-reduced-motion: reduce)',
+        )
+
+        const readSaved = (): 'running' | 'paused' | null => {
+          try {
+            const value = localStorage.getItem(STORAGE_KEY)
+            return value === 'running' || value === 'paused' ? value : null
+          } catch {
+            return null
+          }
+        }
+
+        const savePreference = (state: 'running' | 'paused') => {
+          try {
+            localStorage.setItem(STORAGE_KEY, state)
+          } catch {}
+        }
+
+        const applyState = (running: boolean, explicit: boolean) => {
+          if (explicit) {
+            document.documentElement.dataset.water = running
+              ? 'running'
+              : 'paused'
+          } else {
+            delete document.documentElement.dataset.water
+          }
+          waterToggle.setAttribute('aria-pressed', String(running))
+          const label = running
+            ? 'Pause water animation'
+            : 'Resume water animation'
+          waterToggle.setAttribute('aria-label', label)
+          waterToggle.title = label
+        }
+
+        const syncInitial = () => {
+          const saved = readSaved()
+          if (reducedMotion.matches) {
+            applyState(false, false)
+          } else if (saved) {
+            applyState(saved === 'running', true)
+          } else {
+            applyState(!reducedMotion.matches, false)
+          }
+        }
+
+        syncInitial()
+
+        waterToggle.addEventListener('click', () => {
+          const isRunning = waterToggle.getAttribute('aria-pressed') === 'true'
+          const nextRunning = !isRunning
+          applyState(nextRunning, true)
+          if (!reducedMotion.matches)
+            savePreference(nextRunning ? 'running' : 'paused')
+        })
+
+        reducedMotion.addEventListener('change', () => {
+          syncInitial()
+        })
+
+        window.addEventListener('pageshow', (event: PageTransitionEvent) => {
+          if (event.persisted) syncInitial()
+        })
+      }
+    </script>
+  </body>
+</html>

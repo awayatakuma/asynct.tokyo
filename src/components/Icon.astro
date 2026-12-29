@@ -1,0 +1,268 @@
+---
+interface Props {
+  name: string
+}
+const { name } = Astro.props
+---
+
+<svg
+  class="icon"
+  aria-hidden="true"
+  viewBox="0 0 40 36"
+  fill="#ffe8f7"
+  stroke="#251551"
+  stroke-width="1.8"
+  stroke-linejoin="round"
+>
+  {name === 'orange' && (
+    <g>
+      <path fill="#45c591" d="M18 13Q15 2 35 3Q30 12 18 13Z" />
+      <ellipse fill="#ffa53b" cx="17" cy="22" rx="15" ry="11" />
+      <path fill="#f87532" stroke="none" d="M4 24Q17 33 30 22Q22 40 4 24" />
+      <path fill="none" stroke="#fff6a4" d="M6 22L9 18H12" />
+      <path d="M18 15L14 5" />
+      <path fill="#ffb039" d="M21 25L38 21Q38 40 21 33Z" />
+      <path
+        fill="none"
+        stroke="#fff3b6"
+        d="M23 26L36 23M28 25L28 33M30 25L34 30"
+      />
+    </g>
+  )}
+  {name === 'headset' && (
+    <g>
+      <path fill="#af98e9" d="M4 19C4 -2 34 -2 35 19L30 20C31 4 9 4 9 20Z" />
+      <rect x="1" y="15" width="37" height="13" rx="4" />
+      <path
+        fill="#b798fb"
+        d="M8 19L12 15H35L39 19V29L36 32H28L24 28H20L16 32H12L8 28Z"
+      />
+      <path
+        fill="#71def7"
+        stroke="none"
+        d="M10 20L13 17H33L26 24H19L14 30H11Z"
+      />
+      <path stroke="#fff" d="M13 27L22 18M21 23L26 18" />
+      <path stroke="#ffc2e5" stroke-width="3" d="M28 26L36 19M33 28L37 24" />
+    </g>
+  )}
+  {name === 'turtle' && (
+    <g>
+      <path fill="#ffca75" d="M12 21v6H8v4h6l3-5h9v5h6v-5l6-2-4-4" />
+      <path fill="#ffd887" d="M3 14h2V11h6l3 3v8l-3 3H4l-3-3v-6z" />
+      <path fill="#3aab94" d="M13 20v-6l6-6h9l6 6v7z" />
+      <path fill="none" stroke="#aaffb3" d="M16 16l4-5h7" />
+      <path fill="#90da9d" d="M11 20h25v5H11z" />
+      <path d="M6 15v4m17-10-3 6 2 5m-2-5h-6" />
+    </g>
+  )}
+  {name === 'works' && (
+    <g>
+      <path fill="#ffc65d" d="M2 31V8l3-3h12l4 4h14v21z" />
+      <path fill="white" d="M6 12h26v15H6z" />
+      <path fill="#ffca55" d="M2 31l6-16h31l-6 16z" />
+      <path fill="none" stroke="#fff4ac" d="M6 25l4-8h26" />
+      <path fill="none" stroke="#e58743" d="M5 29h27l4-10" />
+    </g>
+  )}
+  {name === 'about' && (
+    <g>
+      <rect x="1" y="8" width="38" height="26" rx="3" />
+      <path stroke="#ee83be" stroke-width="4" d="M3 12h34" />
+      <rect x="17" y="2" width="6" height="10" rx="1" fill="#a99bf9" />
+      <path
+        fill="#7160bf"
+        stroke="none"
+        d="M21 17h15v2H21zm0 5h12v2H21zm0 5h9v2h-9z"
+      />
+      <image
+        href="/avatar.webp"
+        x="3"
+        y="15"
+        width="16"
+        height="17"
+        style="image-rendering: pixelated;"
+      />
+    </g>
+  )}
+  {['github', 'dotfiles', 'mikanos'].includes(name) && (
+    <g>
+      <path fill="#9a80ce" d="M4 4h30l4 4v20l-4 3H7l-5-5z" />
+      <rect x="2" y="4" width="31" height="24" rx="2" fill="#c8baf6" />
+      <path
+        fill={name === 'mikanos' ? '#5bdaf7' : '#1f2451'}
+        d="M6 8h23v16H6z"
+      />
+      <path d="M7 28h24v5H7z" />
+      <path stroke="#44eac0" d="M20 31h3" />
+      <path stroke="#fa778c" d="M25 31h3" />
+      {name === 'mikanos' ? (
+        <path stroke="white" d="M9 18v-7h10" />
+      ) : (
+        <path fill="none" stroke="#50ffce" d="M10 12l4 4-4 4m7-1h7" />
+      )}
+    </g>
+  )}
+  {(name === 'blog' || name === 'portfolio') && (
+    <g>
+      {name === 'blog' && <path fill="#f6b052" d="M18 27h4v4h6v3H12v-3h6z" />}
+      <circle cx="20" cy="16" r="14" fill="#399ff9" />
+      <path
+        fill="#7eeb91"
+        stroke="none"
+        d="M10 9l5-4 6-1-2 6-4 1 2 3-5 2-4-3zm6 9 3-2 6 2-1 4-5 6-1-6zm8-12 7 5 1 6-5-1z"
+      />
+      <path fill="none" stroke="#c8ffff" d="M9 16q2-9 10-10" />
+      {name === 'portfolio' && (
+        <path
+          fill="none"
+          stroke="#ff85cc"
+          stroke-width="2.5"
+          d="M6 16C-12 31 39 19 39 8Q39 6 31 7"
+        />
+      )}
+    </g>
+  )}
+  {name === 'home' && (
+    <path fill="#ffb6e5" d="M3 17L20 3l17 14h-5v15h-9V21h-6v11H8V17Z" />
+  )}
+  {name === 'sabidb' && (
+    <g>
+      <ellipse
+        cx="20"
+        cy="31"
+        rx="17"
+        ry="4"
+        stroke="none"
+        fill="#7441ac"
+        opacity=".65"
+      />
+      {[21, 13, 5].map((y) => (
+        <g transform={`translate(0 ${y})`}>
+          <path fill="#9863d6" d="M6 0v8c0 7 28 7 28 0V0z" />
+          <path stroke="#e0a7ff" stroke-width="4" d="M10 2v7m5-5v7" />
+          <path stroke="#76ffe2" d="M25 9l5-1" />
+        </g>
+      ))}
+      <ellipse cx="20" cy="6" rx="14" ry="5" fill="#e9b3ff" />
+      <path fill="none" stroke="white" d="M8 6q2 4 14 4" />
+    </g>
+  )}
+  {name === 'monkey-lang' && (
+    <g>
+      <circle cx="7" cy="19" r="6" fill="#ffbb86" />
+      <circle cx="33" cy="19" r="6" fill="#ffbb86" />
+      <path fill="#b86342" d="M6 20V10l7-6h14l7 6v10l-6 10H12Z" />
+      <path
+        fill="#ffdaa2"
+        stroke="#934334"
+        d="M10 18q0-11 10-5 10-6 10 5l-2 5q4 10-8 10T12 23Z"
+      />
+      <path d="M15 17v5m10-5v5m-7 5h4" />
+    </g>
+  )}
+  {name === 'async_vrm' && (
+    <g stroke-linejoin="miter">
+      <path
+        fill="#f27b43"
+        d="M2 26V15H5V10H8V7H12V4H24V6H30V9H33V14H36V22H38V26H35V30H30V27H9V30H5V26Z"
+      />
+      <path fill="#ffdab0" d="M9 18H31V26H28V30H24V32H15V30H11V27H9Z" />
+      <path
+        fill="#ff9143"
+        d="M7 24V15L20 7L31 13V24L24 16V21L17 14L15 20L13 17Z"
+      />
+      <path stroke="#ffae51" d="M11 11H14V9H20M5 21V17M30 12V10H26" />
+      <path stroke="#291846" stroke-width="2.7" d="M15 22V26M25 22V26" />
+      <path stroke="#e9857a" d="M11 27H14M26 27H29M19 28H21" />
+      <path stroke="#efe2ff" d="M28 16L32 14M29 19L33 17" />
+    </g>
+  )}
+  {name === 'wave' && (
+    <g fill="none" stroke-linecap="round">
+      <path
+        stroke="#271655"
+        stroke-width="2.6"
+        d="M4 13c3-4 6-4 9 0s6 4 9 0 6-4 9 0 4 3 5 1"
+      />
+      <path
+        stroke="#271655"
+        stroke-width="2.6"
+        d="M4 23c3-4 6-4 9 0s6 4 9 0 6-4 9 0 4 3 5 1"
+      />
+      <path
+        class="wave-slash"
+        stroke="#e53e99"
+        stroke-width="3"
+        d="M8 30L32 6"
+      />
+    </g>
+  )}
+  {name === 'paw' && (
+    <g stroke="#271655" stroke-width="2" stroke-linejoin="miter">
+      <rect class="paw-pad" x="5" y="13" width="6" height="7" rx="1.5" fill="#ffd2ec" />
+      <rect class="paw-pad" x="13" y="6" width="6" height="8" rx="1.5" fill="#ffd2ec" />
+      <rect class="paw-pad" x="21" y="6" width="6" height="8" rx="1.5" fill="#ffd2ec" />
+      <rect class="paw-pad" x="29" y="13" width="6" height="7" rx="1.5" fill="#ffd2ec" />
+      <path
+        class="paw-pad"
+        fill="#ffd2ec"
+        d="M11 21h4v-2h10v2h4v6l-3 3H14l-3-3z"
+      />
+    </g>
+  )}
+  {name === 'pin' && (
+    <g>
+      <path
+        fill="#f25cb3"
+        stroke="#271655"
+        stroke-width="2.2"
+        d="M20 33C20 33 8 22.5 8 14a12 12 0 1 1 24 0c0 8.5-12 19-12 19Z"
+      />
+      <circle
+        cx="20"
+        cy="14"
+        r="4.5"
+        fill="#fff6ef"
+        stroke="#271655"
+        stroke-width="1.8"
+      />
+    </g>
+  )}
+  {name === 'github-mark' && (
+    <path
+      fill="#271655"
+      stroke="none"
+      d="M20 3C11.16 3 4 10.16 4 19c0 7.08 4.59 13.08 10.95 15.2.8.15 1.1-.35 1.1-.77 0-.38-.02-1.64-.02-2.98-4.02.74-5.06-.98-5.38-1.88-.18-.46-.96-1.88-1.64-2.26-.56-.3-1.36-1.04-.02-1.06 1.26-.02 2.16 1.16 2.46 1.64 1.44 2.42 3.74 1.74 4.66 1.32.14-1.04.56-1.74 1.02-2.14-3.56-.4-7.28-1.78-7.28-7.9 0-1.74.62-3.18 1.64-4.3-.16-.4-.72-2.04.16-4.24 0 0 1.34-.42 4.4 1.64a15.3 15.3 0 0 1 4-.54c1.36 0 2.72.18 4 .54 3.06-2.08 4.4-1.64 4.4-1.64.88 2.2.32 3.84.16 4.24 1.02 1.12 1.64 2.54 1.64 4.3 0 6.14-3.74 7.5-7.3 7.9.58.5 1.08 1.46 1.08 2.96 0 2.14-.02 3.86-.02 4.4 0 .42.3.92 1.1.76C31.42 32.08 36 26.08 36 19c0-8.84-7.16-16-16-16Z"
+    />
+  )}
+  {name === 'cap' && (
+    <g>
+      <path fill="#8b6ed8" d="M10 17v8c0 4 20 4 20 0v-8z" />
+      <path fill="#b79bf9" d="M2 14L20 6l18 8-18 8z" />
+      <path fill="none" stroke="#fff3ff" stroke-width="1.5" d="M7 14l13-5.5" />
+      <path fill="none" stroke="#f7b944" stroke-width="2.2" d="M20 14l12 3v9" />
+      <circle cx="32" cy="27" r="2.6" fill="#ffcf54" />
+    </g>
+  )}
+  {name === 'building' && (
+    <g>
+      <rect x="11" y="4" width="18" height="29" rx="1" fill="#e9dcff" />
+      <rect x="4" y="13" width="7" height="20" fill="#c9b4f5" />
+      <rect x="29" y="13" width="7" height="20" fill="#c9b4f5" />
+      <path
+        fill="#7f6bc2"
+        stroke="none"
+        d="M15 8h3v3h-3zm7 0h3v3h-3zm-7 6h3v3h-3zm7 0h3v3h-3zm-7 6h3v3h-3zm7 0h3v3h-3zM6 17h3v3H6zm0 6h3v3H6zm25-6h3v3h-3zm0 6h3v3h-3z"
+      />
+      <rect x="17" y="26" width="6" height="7" fill="#9a83de" />
+    </g>
+  )}
+  {name === 'history' && (
+    <g>
+      <rect x="7" y="4" width="26" height="28" rx="3" fill="#fff7fb" />
+      <path stroke="#ee83be" stroke-width="2.6" d="M13 11h14" />
+      <path stroke="#7160bf" stroke-width="2.2" d="M13 18h14M13 24h10" />
+    </g>
+  )}
+</svg>

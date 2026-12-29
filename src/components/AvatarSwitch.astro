@@ -1,0 +1,13 @@
+---
+interface Props { chibi?: boolean }
+const { chibi = false } = Astro.props
+---
+<nav aria-label="Avatar studio" class="studio-switch">
+  <a href="/avatar" aria-current={!chibi ? 'page' : undefined}>2.5D</a>
+  <a href="/avatar/chibi" aria-current={chibi ? 'page' : undefined}>Chibi</a>
+</nav>
+<style>
+  .studio-switch { display: flex; gap: .35rem; padding: .45rem .8rem; background: #eee6fc; border: var(--line); border-top: 0; }
+  .studio-switch a { font: 700 .85rem/1.2 'IBM Plex Mono', monospace; color: var(--ink); padding: .38rem 1rem; background: #fff; border: 2px solid #8a78c4; border-radius: 5px; text-decoration: none; }
+  .studio-switch a[aria-current], .studio-switch a:hover { background: var(--pink); border-color: var(--ink); }
+</style>

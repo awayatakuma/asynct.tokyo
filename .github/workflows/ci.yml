@@ -1,0 +1,39 @@
+name: 🚀 CI/CD
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  check-and-build:
+    name: 🔍 Check, Build & Static Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+
+      - name: 📦 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: 🔧 Install dependencies
+        run: npm ci
+
+      - name: 🎯 Type & Astro check
+        run: npm run check
+
+      - name: 🏗️ Build static site
+        run: npm run build
+
+      - name: ✅ Verify content, dialogue & release SEO outputs
+        run: npm run test:content && npm run test:seo && npm run test:dialogue

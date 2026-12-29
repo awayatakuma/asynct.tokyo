@@ -1,0 +1,218 @@
+{
+  "https://nextjs.org/": {
+    "url": "https://nextjs.org/",
+    "title": "Next.js by Vercel - The React Framework",
+    "description": "Next.js by Vercel is the full-stack React framework for the web.",
+    "image": "https://h8dxkfmaphn8o0p3.public.blob.vercel-storage.com/nextjs/twitter-card.png",
+    "siteName": "@vercel",
+    "favicon": "https://nextjs.org/favicon.ico?favicon.38folom4sz_yx.ico",
+    "fetchedAt": "2026-09-07T14:42:33.628Z"
+  },
+  "https://docs.aws.amazon.com/streams/latest/dev/kcl2-standard-consumer-python-example.html": {
+    "url": "https://docs.aws.amazon.com/streams/latest/dev/kcl2-standard-consumer-python-example.html",
+    "title": "Develop a Kinesis Client Library consumer in Python - Amazon Kinesis Data StreamsDevelop a Kinesis C",
+    "description": "You can use the Kinesis Client Library (KCL) to build applications that process data from your Kinesis data streams. The Kinesis Client Library is available in multiple languages. This topic discusses",
+    "image": "",
+    "siteName": "docs.aws.amazon.com",
+    "favicon": "https://docs.aws.amazon.com/assets/images/favicon.ico",
+    "fetchedAt": "2026-09-07T14:42:34.037Z"
+  },
+  "https://mdxjs.com/docs/troubleshooting-mdx": {
+    "url": "https://mdxjs.com/docs/troubleshooting-mdx",
+    "title": "Troubleshooting MDX | MDX",
+    "description": "This article goes through several common problems and errors that might occur when using MDX.",
+    "image": "https://mdxjs.com/docs/troubleshooting-mdx/index.png",
+    "siteName": "MDX",
+    "favicon": "https://mdxjs.com/favicon.ico",
+    "fetchedAt": "2026-09-07T14:42:34.110Z"
+  },
+  "https://github.com/awayatakuma/message-queue-go-linkage": {
+    "url": "https://github.com/awayatakuma/message-queue-go-linkage",
+    "title": "GitHub - awayatakuma/message-queue-go-linkage",
+    "description": "Contribute to awayatakuma/message-queue-go-linkage development by creating an account on GitHub.",
+    "image": "https://opengraph.githubassets.com/8c3a96e02f03a2596278041cee3e049436376cbd0045e05b56f4e70936a8c8a5/awayatakuma/message-queue-go-linkage",
+    "siteName": "GitHub",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "fetchedAt": "2026-09-07T14:42:34.604Z"
+  },
+  "https://github.com/awayatakuma/asynctp.tokyo": {
+    "url": "https://github.com/awayatakuma/asynctp.tokyo",
+    "title": "GitHub - awayatakuma/asynctp.tokyo",
+    "description": "Contribute to awayatakuma/asynctp.tokyo development by creating an account on GitHub.",
+    "image": "https://opengraph.githubassets.com/83d0832b7d8336a5156f8dd653d37cc28933ae5c033f47fb47fc45812b7a335f/awayatakuma/asynctp.tokyo",
+    "siteName": "GitHub",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "fetchedAt": "2026-09-07T14:42:34.255Z"
+  },
+  "https://github.com/awayatakuma/sabidb": {
+    "url": "https://github.com/awayatakuma/sabidb",
+    "title": "GitHub - awayatakuma/sabidb",
+    "description": "Contribute to awayatakuma/sabidb development by creating an account on GitHub.",
+    "image": "https://opengraph.githubassets.com/8e51865eb60587d774a64fe3db175a5b389fa137d2689bc147b0962b4757c53f/awayatakuma/sabidb",
+    "siteName": "GitHub",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "fetchedAt": "2026-09-07T14:42:34.285Z"
+  },
+  "https://github.com/awayatakuma/cdk-sqs-kinesis-performance-check": {
+    "url": "https://github.com/awayatakuma/cdk-sqs-kinesis-performance-check",
+    "title": "GitHub - awayatakuma/cdk-sqs-kinesis-performance-check",
+    "description": "Contribute to awayatakuma/cdk-sqs-kinesis-performance-check development by creating an account on GitHub.",
+    "image": "https://opengraph.githubassets.com/3335ed57f4f1e723fd931928e2f239397b5f3d291329d3ea1ba034fe3838204d/awayatakuma/cdk-sqs-kinesis-performance-check",
+    "siteName": "GitHub",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "fetchedAt": "2026-09-07T14:42:34.585Z"
+  },
+  "https://github.com/hashicorp/next-mdx-remote": {
+    "url": "https://github.com/hashicorp/next-mdx-remote",
+    "title": "GitHub - hashicorp/next-mdx-remote: Load MDX content from anywhere",
+    "description": "Load MDX content from anywhere. Contribute to hashicorp/next-mdx-remote development by creating an account on GitHub.",
+    "image": "https://opengraph.githubassets.com/835855fdbfd740e508907d24328ce0a86b0de748b604717511976885f1e5da29/hashicorp/next-mdx-remote",
+    "siteName": "GitHub",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "fetchedAt": "2026-09-07T14:42:34.196Z"
+  },
+  "https://github.com/awayatakuma/dotfiles": {
+    "url": "https://github.com/awayatakuma/dotfiles",
+    "title": "GitHub - awayatakuma/dotfiles",
+    "description": "Contribute to awayatakuma/dotfiles development by creating an account on GitHub.",
+    "image": "https://opengraph.githubassets.com/1f17b73581798b72dd636fe9e92145ba4ce1612260ebaf512ec7754788fc5df9/awayatakuma/dotfiles",
+    "siteName": "GitHub",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "fetchedAt": "2026-09-07T14:42:34.697Z"
+  },
+  "https://nextjs.org/docs/pages/building-your-application/configuring/mdx": {
+    "url": "https://nextjs.org/docs/pages/building-your-application/configuring/mdx",
+    "title": "Guides: MDX | Next.js",
+    "description": "Learn how to configure MDX to write JSX in your markdown files.",
+    "image": "https://nextjs.org/api/docs-og?title=Guides:%20MDX&sig=f34a3ce66e18a5eb",
+    "siteName": "nextjs.org",
+    "favicon": "https://nextjs.org/favicon.ico?favicon.38folom4sz_yx.ico",
+    "fetchedAt": "2026-09-07T14:42:34.034Z"
+  },
+  "https://nextjs.org/docs/pages/building-your-application/configuring/mdx#remote-mdx": {
+    "url": "https://nextjs.org/docs/pages/building-your-application/configuring/mdx#remote-mdx",
+    "title": "Guides: MDX | Next.js",
+    "description": "Learn how to configure MDX to write JSX in your markdown files.",
+    "image": "https://nextjs.org/api/docs-og?title=Guides:%20MDX&sig=f34a3ce66e18a5eb",
+    "siteName": "nextjs.org",
+    "favicon": "https://nextjs.org/favicon.ico?favicon.38folom4sz_yx.ico",
+    "fetchedAt": "2026-09-07T14:42:34.147Z"
+  },
+  "https://www.amazon.co.jp/LLM%E3%81%AE%E3%83%97%E3%83%AD%E3%83%B3%E3%83%97%E3%83%88%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E3%83%AA%E3%83%B3%E3%82%B0-%E2%80%95GitHub-Copilot%E3%82%92%E7%94%9F%E3%82%93%E3%81%A0%E9%96%8B%E7%99%BA%E8%80%85%E3%81%8C%E6%95%99%E3%81%88%E3%82%8B%E7%94%9F%E6%88%90AI%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA-John-Berryman/dp/4814401132?&linkCode=ll1&tag=acasune-22&linkId=bf24681bda73172d3ee0c7bf7b5c57cc&language=ja_JP&ref_=as_li_ss_tl": {
+    "url": "https://www.amazon.co.jp/LLM%E3%81%AE%E3%83%97%E3%83%AD%E3%83%B3%E3%83%97%E3%83%88%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E3%83%AA%E3%83%B3%E3%82%B0-%E2%80%95GitHub-Copilot%E3%82%92%E7%94%9F%E3%82%93%E3%81%A0%E9%96%8B%E7%99%BA%E8%80%85%E3%81%8C%E6%95%99%E3%81%88%E3%82%8B%E7%94%9F%E6%88%90AI%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA-John-Berryman/dp/4814401132?&linkCode=ll1&tag=acasune-22&linkId=bf24681bda73172d3ee0c7bf7b5c57cc&language=ja_JP&ref_=as_li_ss_tl",
+    "title": "Amazon.co.jp: LLMのプロンプトエンジニアリング ―GitHub Copilotを生んだ開発者が教える生成AIアプリケーション開発 : John Berryman, Albert Zie",
+    "description": "Amazon.co.jp: LLMのプロンプトエンジニアリング ―GitHub Copilotを生んだ開発者が教える生成AIアプリケーション開発 : John Berryman, Albert Ziegler, 服部 佑樹（翻訳）, 佐藤 直生（翻訳）: 本",
+    "image": "",
+    "siteName": "www.amazon.co.jp",
+    "favicon": "https://www.amazon.co.jp/favicon.ico",
+    "fetchedAt": "2026-05-04T23:09:08.886Z"
+  },
+  "https://docs.anthropic.com/ja/docs/build-with-claude/prompt-engineering/claude-4-best-practices": {
+    "url": "https://docs.anthropic.com/ja/docs/build-with-claude/prompt-engineering/claude-4-best-practices",
+    "title": "プロンプティングのベストプラクティス",
+    "description": "Claudeの最新モデル向けのプロンプトエンジニアリング手法に関する包括的なガイド。明確さ、例、XML構造化、思考、エージェントシステムを扱います。",
+    "image": "https://platform.claude.com/web-api/og/docs/ja/build-with-claude/prompt-engineering/claude-prompting-best-practices?design-rev=2",
+    "siteName": "Claude Platform Docs",
+    "favicon": "https://docs.anthropic.com/favicon.ico",
+    "fetchedAt": "2026-09-07T14:42:36.819Z"
+  },
+  "https://github.com/awayatakuma/sabidb/commit/edf3d64": {
+    "url": "https://github.com/awayatakuma/sabidb/commit/edf3d64",
+    "title": "docs: add gratitude to SamehadaDB author in roadmap · awayatakuma/sabidb@edf3d64",
+    "description": "Contribute to awayatakuma/sabidb development by creating an account on GitHub.",
+    "image": "https://opengraph.githubassets.com/a671ff55d4eaecdcd7cfa02b672d0e6940c8124e27259f0d30584489cc545be1/awayatakuma/sabidb/commit/edf3d64dd791f38444954e9d9fb0380a4d9a1b5f",
+    "siteName": "GitHub",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "fetchedAt": "2026-05-08T16:01:35.412Z"
+  },
+  "https://github.com/awayatakuma/sabidb/commit/362cdff": {
+    "url": "https://github.com/awayatakuma/sabidb/commit/362cdff",
+    "title": "docs: enhance README with badges, emojis, and visual restructuring · awayatakuma/sabidb@362cdff",
+    "description": "Contribute to awayatakuma/sabidb development by creating an account on GitHub.",
+    "image": "https://opengraph.githubassets.com/6c41d4f198ccde401106fe9d4ede08b73ff58fd92cf3e3decc7e36663807e04f/awayatakuma/sabidb/commit/362cdff136590d6a3410cfa1049c038950b39175",
+    "siteName": "GitHub",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "fetchedAt": "2026-05-08T16:01:35.525Z"
+  },
+  "https://www.postgresql.org/docs/current/explicit-locking.html": {
+    "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+    "title": "13.3. Explicit Locking",
+    "description": "13.3.&nbsp;Explicit Locking # 13.3.1. Table-Level Locks 13.3.2. Row-Level Locks 13.3.3. Page-Level Locks 13.3.4. Deadlocks 13.3.5. Advisory Locks PostgreSQL provides various …",
+    "image": "https://www.postgresql.org/media/img/about/press/elephant.png",
+    "siteName": "PostgreSQL Documentation",
+    "favicon": "https://www.postgresql.org/favicon.ico",
+    "fetchedAt": "2026-09-07T14:42:34.627Z"
+  },
+  "https://github.com/storybookjs/storybook/issues/32095": {
+    "url": "https://github.com/storybookjs/storybook/issues/32095",
+    "title": "[Bug]: Error on manager-bundles when upgraded to React 19 · Issue #32095 · storybookjs/storybook",
+    "description": "Describe the bug On Storybook 9, React 18 my project runs great. But when upgrading to React 19, a few of my custom addons no longer show up. This error shows up in the console when running locally...",
+    "image": "https://opengraph.githubassets.com/ef958302de726d4910293b42071715578e9bbcddf11482c915df4c6532139357/storybookjs/storybook/issues/32095",
+    "siteName": "GitHub",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "fetchedAt": "2026-09-07T14:42:34.680Z"
+  },
+  "https://scrapbox.io/awayatakuma-biz-notes/": {
+    "url": "https://scrapbox.io/awayatakuma-biz-notes/",
+    "title": "asynctp-biz-notes",
+    "description": "なぜ、あなたの仕事は終わらないのか スピードは最強の武器である / 読みたいことを、書けばいい。 人生が変わるシンプルな文章術 / 【新版】日本語の作文技術 / 科学哲学への招待 / 野家 啓一 / dotfiles / 改訂新版 内部構造から学ぶPostgreSQL 設計・運用計画の鉄則 / Explain EXPLAIN EXPLAINを使ったPostgreSQLのクエリ最適化の基本と実践 /",
+    "image": "https://scrapbox.io/files/6829921270c35dee1936f672.png?type=thumbnail",
+    "siteName": "asynctp-biz-notes",
+    "favicon": "https://scrapbox.io/assets/img/favicon/favicon.ico",
+    "fetchedAt": "2026-09-07T14:42:33.291Z"
+  },
+  "https://scrapbox.io/asynctp-favs/": {
+    "url": "https://scrapbox.io/asynctp-favs/",
+    "title": "asynctp-favs",
+    "description": "asynctp / BLUE GIANT / 石塚真一 / バンダラ ランカ （BANDARA LANKA） / ハイパーインフレーション / 住吉九 / Mani Mani / 電音部 / 天 天和通りの快男児 / 福本伸行 / 衛府の七忍 / 山口貴由 / Biryani Tokyo / 蜜柑 / 芥川 竜之介 / ロビンズインドキッチン / 三燈舎 （SANTOSHAM） / ULTRAPA",
+    "image": "https://scrapbox.io/files/664992fd670e1e001c3909e2.png?type=thumbnail",
+    "siteName": "asynctp-favs",
+    "favicon": "https://scrapbox.io/assets/img/favicon/favicon.ico",
+    "fetchedAt": "2026-09-07T14:42:33.295Z"
+  },
+  "https://note.com/asynctp/": {
+    "url": "https://note.com/asynctp/",
+    "title": "asynctp｜note",
+    "description": "文系エンジニア。来世は宝石商か調香師になりたいです。\n発言は個人の見解に基づくものであり、所属組織を代表するものではありません。",
+    "image": "https://assets.st-note.com/production/uploads/images/196331089/profile_c70b7343a5b64f6ae2e23a149f15f74a.png?fit=bounds&format=jpeg&quality=85&width=330",
+    "siteName": "note（ノート）",
+    "favicon": "https://assets.st-note.com/poc-image/manual/note-common-images/production/svg/production.ico",
+    "fetchedAt": "2026-09-07T14:42:34.103Z"
+  },
+  "https://github.com/awayatakuma/sabidb/commit/4582a5b": {
+    "url": "https://github.com/awayatakuma/sabidb/commit/4582a5b",
+    "title": "feat: implement SQL IN operator and update roadmap · awayatakuma/sabidb@4582a5b",
+    "description": "Contribute to awayatakuma/sabidb development by creating an account on GitHub.",
+    "image": "https://opengraph.githubassets.com/cebaa701756456a825a21e5db6eb255b0efc3571a7fe320c5bf1af9f677960a9/awayatakuma/sabidb/commit/4582a5bbe8d7cee56377bef916e32555aec80d8c",
+    "siteName": "GitHub",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "fetchedAt": "2026-05-08T16:19:04.644Z"
+  },
+  "https://b.hatena.ne.jp/asynctp/bookmark": {
+    "url": "https://b.hatena.ne.jp/asynctp/bookmark",
+    "title": "asynctpのブックマーク - はてなブックマーク",
+    "description": "No Description",
+    "image": "",
+    "siteName": "b.hatena.ne.jp",
+    "favicon": "https://b.hatena.ne.jp/favicon.ico",
+    "fetchedAt": "2026-09-07T15:15:25.349Z"
+  },
+  "https://github.com/awayatakuma/monkey-lang": {
+    "url": "https://github.com/awayatakuma/monkey-lang",
+    "title": "GitHub - awayatakuma/monkey-lang",
+    "description": "Contribute to awayatakuma/monkey-lang development by creating an account on GitHub.",
+    "image": "https://opengraph.githubassets.com/bbf7d9d831eee960feeb8feb6409fce7b8d8b751d668b0ee54f578940cff598f/awayatakuma/monkey-lang",
+    "siteName": "GitHub",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "fetchedAt": "2026-09-07T15:15:25.626Z"
+  },
+  "https://github.com/awayatakuma/mikanos": {
+    "url": "https://github.com/awayatakuma/mikanos",
+    "title": "GitHub - awayatakuma/mikanos",
+    "description": "Contribute to awayatakuma/mikanos development by creating an account on GitHub.",
+    "image": "https://opengraph.githubassets.com/02c79a894691fc91dc4ae950d7ba39d7896eea1935a4a992a3b80935970d4883/awayatakuma/mikanos",
+    "siteName": "GitHub",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "fetchedAt": "2026-09-07T15:15:25.759Z"
+  }
+}

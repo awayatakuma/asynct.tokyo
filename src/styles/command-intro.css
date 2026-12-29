@@ -1,0 +1,40 @@
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-intro="pending"] [data-typed],
+  [data-intro="pending"] + [data-intro="pending"],
+  [data-intro="queued"],
+  [data-intro] > [data-result] {
+    opacity: 0;
+    pointer-events: none;
+    animation: intro-fallback 0s 3s forwards;
+  }
+  .typing-tail {
+    color: transparent;
+    position: relative;
+  }
+  .typing-cursor::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: .08em;
+    width: .6em;
+    height: 1.1em;
+    background: #a1dfcf;
+    border-radius: 1px;
+  }
+  [data-intro="enter"] .typing-cursor::before {
+    content: '↵';
+    color: #1a1b26;
+    font: bold 1em/1.1 monospace;
+    text-align: center;
+    width: 1.35em;
+    margin-left: .2em;
+    border-radius: 3px;
+    animation: key-press 190ms ease-in-out;
+  }
+}
+@keyframes key-press {
+  50% { transform: translateY(2px) scale(.9); background: #ddc6ff; }
+}
+@keyframes intro-fallback {
+  to { opacity: 1; pointer-events: auto; }
+}

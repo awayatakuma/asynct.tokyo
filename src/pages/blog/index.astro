@@ -1,0 +1,95 @@
+---
+import Desktop from '../../layouts/Desktop.astro'
+import { getAllPosts, getAllTags } from '../../lib/blog'
+import '../../styles/blog.css'
+
+const posts = await getAllPosts()
+const tags = await getAllTags()
+const primaryTags = tags.slice(0, 7)
+const extraTags = tags.slice(7)
+---
+
+<Desktop
+  title="Blog"
+  icon="blog"
+  current="Blog"
+  pageClass="page-blog"
+  description="Engineering notes on databases, Rust, AWS, LLMs, and web architecture by asynct."
+  ogImage="/og/blog.png"
+  loadJpFont
+>
+  <div class="blog-shell">
+    <div class="blog-intro">
+      <h2 class="blog-heading">Blog</h2>
+      <span class="blog-count">{posts.length} posts</span>
+    </div>
+
+    <div class="blog-tags-wrap">
+      <nav class="blog-tags-bar" aria-label="Blog tags">
+        <a class="blog-tag-pill is-active" href="/blog" aria-current="page">
+          All ({posts.length})
+        </a>
+        {primaryTags.map(({ tag, count }) => (
+          <a
+            class="blog-tag-pill"
+            href={`/blog/tag/${encodeURIComponent(tag)}`}
+          >
+            #{tag} ({count})
+          </a>
+        ))}
+      </nav>
+
+      {extraTags.length > 0 && (
+        <details class="blog-tags-more">
+          <summary>+ {extraTags.length} more tags</summary>
+          <div class="blog-tags-bar">
+            {extraTags.map(({ tag, count }) => (
+              <a
+                class="blog-tag-pill"
+                href={`/blog/tag/${encodeURIComponent(tag)}`}
+              >
+                #{tag} ({count})
+              </a>
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+
+    <ul class="blog-list">
+      {posts.map((post) => (
+        <li>
+          <article class="blog-card">
+            <a class="blog-card-link" href={`/blog/${post.slug}`}>
+              <div class="blog-card-top">
+                <span class="blog-card-emoji" aria-hidden="true">
+                  {post.emoji}
+                </span>
+                <span class="blog-card-meta">
+                  <time datetime={post.date}>{post.date}</time> ·{' '}
+                  {post.readingMinutes} min
+                </span>
+              </div>
+              <h3 class="blog-card-title">{post.title}</h3>
+              {post.description && (
+                <p class="blog-card-desc">{post.description}</p>
+              )}
+            </a>
+            {post.tags.length > 0 && (
+              <div class="blog-card-tags">
+                {post.tags.map((tag) => (
+                  <a
+                    class="blog-card-tag"
+                    href={`/blog/tag/${encodeURIComponent(tag)}`}
+                  >
+                    #{tag}
+                  </a>
+                ))}
+              </div>
+            )}
+          </article>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Desktop>

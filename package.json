@@ -1,0 +1,41 @@
+{
+  "name": "asynct.tokyo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "build:og": "node scripts/build-og.mjs",
+    "build:links": "node scripts/prebuild-links.mjs",
+    "test:seo": "node tests/seo.mjs",
+    "test:dialogue": "node tests/dialogue.mjs",
+    "test:idle": "node tests/terminal-idle.mjs",
+    "test:intro": "node tests/intro.mjs",
+    "test:chibi": "node tests/chibi-studio.mjs",
+    "test:about-sql": "node tests/about-sql.mjs",
+    "test:terminal": "node tests/terminal-home.mjs",
+    "test:content": "node tests/content.mjs",
+    "test:works": "node tests/works.mjs",
+    "test:profile": "node tests/profile.mjs",
+    "test:avatar": "node tests/avatar.mjs",
+    "test:blog": "node tests/blog.mjs",
+    "test:phase3": "node tests/phase3.mjs",
+    "test:phase3.1": "node tests/phase3_1.mjs",
+    "test": "npm run test:content && npm run test:seo && npm run test:dialogue && npm run test:terminal && npm run test:works && npm run test:profile && npm run test:avatar && npm run test:blog && npm run test:phase3 && npm run test:phase3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/pixelify-sans": "^6.0.0",
+    "@types/node": "^24.19.5",
+    "astro": "^7.5.3",
+    "cheerio": "^1.2.0",
+    "gray-matter": "^4.0.3",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,602 @@
+---
+import type { ExpressionName, FramingPreset } from '../lib/avatar-rig/engine'
+
+interface Props {
+  src: '/profile.webp' | '/about.webp'
+  alt: string
+  expression?: ExpressionName
+  framing?: FramingPreset
+  width?: number
+  height?: number
+  quiet?: boolean
+  eager?: boolean
+  class?: string
+}
+
+const {
+  src,
+  alt,
+  expression = src === '/about.webp' ? 'neutral' : 'smile',
+  framing = src === '/about.webp' ? 'about' : 'home',
+  width = 512,
+  height = 512,
+  quiet = false,
+  eager = true,
+  class: className,
+} = Astro.props
+---
+
+<div
+  class:list={['portrait-frame', `framing-${framing}`, className]}
+  data-avatar-root
+  data-quiet={String(quiet)}
+  data-expression={expression}
+  data-framing={framing}
+  data-avatar-state="paused"
+  data-avatar-live="false"
+>
+  <div class="portrait-stage">
+    <img
+      class="portrait-fallback"
+      src={src}
+      srcset={src === '/profile.webp' ? '/profile-320.webp 320w, /profile.webp 512w' : undefined}
+      sizes={src === '/profile.webp' ? '(max-width: 760px) 280px, 340px' : undefined}
+      alt={alt}
+      width={width}
+      height={height}
+      decoding="async"
+      loading={eager ? 'eager' : 'lazy'}
+    />
+    <canvas class="portrait-canvas" aria-hidden="true"></canvas>
+  </div>
+  {!quiet && (
+    <button
+      type="button"
+      class="avatar-toggle"
+      hidden
+      aria-pressed="false"
+      aria-label="Pause 2.5D avatar animation"
+      title="Pause 2.5D avatar animation"
+    >
+      <span class="avatar-toggle-icon" aria-hidden="true"></span>
+    </button>
+  )}
+</div>
+
+<style>
+  .portrait-frame {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    padding: 4px;
+    background: #ffffff;
+    border: 2px solid #8a78c4;
+    border-radius: 4px;
+    box-shadow: inset 1px 1px #f3eaff;
+    overflow: hidden;
+  }
+  .portrait-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: clip;
+    background: linear-gradient(180deg, #6ec1ff 0%, #aee1ff 100%);
+  }
+  .portrait-frame[data-avatar-live='true'][data-quiet='false'] .portrait-stage {
+    cursor: pointer;
+  }
+  .portrait-fallback,
+  .portrait-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: center;
+    transform: scale(1.13);
+    clip-path: inset(6%);
+    background: linear-gradient(180deg, #6ec1ff 0%, #aee1ff 100%);
+  }
+  .portrait-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .portrait-frame[data-avatar-live='true'] .portrait-canvas {
+    opacity: 1;
+  }
+  .avatar-toggle {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    z-index: var(--z-window-ui, 2);
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 2px solid #3a2468;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #faf2ff 0%, #e4d4fb 100%);
+    box-shadow:
+      inset 1.5px 1.5px #ffffff,
+      inset -1.5px -1.5px #b79de0,
+      1px 2px #3a246855;
+    color: #3a2468;
+    cursor: pointer;
+  }
+  .avatar-toggle[hidden] {
+    display: none;
+  }
+  .avatar-toggle[aria-pressed='false'] {
+    background: linear-gradient(180deg, #f0e7fc 0%, #d4c3f0 100%);
+    opacity: 0.9;
+  }
+  @media (hover: hover) {
+    .avatar-toggle:hover {
+      background: linear-gradient(180deg, #ffd1ec 0%, #ff9dd6 100%);
+    }
+  }
+  .avatar-toggle:focus-visible {
+    outline: 3px solid #7140d7;
+    outline-offset: 1px;
+  }
+  .avatar-toggle:active {
+    transform: translate(1px, 1px);
+  }
+  .avatar-toggle-icon {
+    display: block;
+    width: 10px;
+    height: 10px;
+    position: relative;
+  }
+  /* Running state shows pause bars (||) */
+  .avatar-toggle[aria-pressed='true'] .avatar-toggle-icon::before,
+  .avatar-toggle[aria-pressed='true'] .avatar-toggle-icon::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    width: 3px;
+    background: currentColor;
+  }
+  .avatar-toggle[aria-pressed='true'] .avatar-toggle-icon::before {
+    left: 1px;
+  }
+  .avatar-toggle[aria-pressed='true'] .avatar-toggle-icon::after {
+    right: 1px;
+  }
+  /* Paused state shows play triangle (▶) */
+  .avatar-toggle[aria-pressed='false'] .avatar-toggle-icon::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 8px solid currentColor;
+  }
+  @media (max-width: 760px) {
+    .page-about .avatar-toggle {
+      right: 5px;
+      bottom: 5px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+</style>
+
+<script>
+  import {
+    createAvatarEngine,
+    type AvatarEngineHandle,
+    type ExpressionName,
+    type FramingPreset,
+    type GestureName,
+  } from '../lib/avatar-rig/engine'
+
+  const STORAGE_KEY = 'asynctos:avatar'
+  const GESTURE_CYCLE: readonly GestureName[] = [
+    'cheer',
+    'bow',
+    'confident',
+    'thinking',
+    'embarrassed',
+  ]
+
+  const readSaved = (): 'running' | 'paused' | null => {
+    try {
+      const value = localStorage.getItem(STORAGE_KEY)
+      return value === 'running' || value === 'paused' ? value : null
+    } catch {
+      return null
+    }
+  }
+
+  const savePreference = (state: 'running' | 'paused') => {
+    try {
+      localStorage.setItem(STORAGE_KEY, state)
+    } catch {}
+  }
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const roots = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-avatar-root]'),
+  )
+
+  for (const root of roots) {
+    const stage = root.querySelector<HTMLElement>('.portrait-stage')
+    const canvas = root.querySelector<HTMLCanvasElement>('.portrait-canvas')
+    const toggle = root.querySelector<HTMLButtonElement>('.avatar-toggle')
+    if (!stage || !canvas) continue
+
+    const quiet = root.dataset.quiet === 'true'
+    const rawExpr = root.dataset.expression
+    const expression: ExpressionName =
+      rawExpr === 'neutral' || rawExpr === 'happy' ? rawExpr : 'smile'
+    const framing: FramingPreset =
+      root.dataset.framing === 'about' ? 'about' : 'home'
+
+    let engine: AvatarEngineHandle | null = null
+    let loading: Promise<void> | null = null
+    let failed = false
+    let contextLost = false
+    let restoreAttempts = 0
+    let desiredRunning = false
+    let inViewport = true
+    let pageHidden = false
+    let destroyed = false
+    let gestureIndex = 0
+    let talkTimer: number | null = null
+    let gazeOverrideActive = false
+    let gazeOverrideTimer: number | null = null
+    const MAX_RESTORE_ATTEMPTS = 2
+
+    // setExpression replaces the rig's resting face, so restore it before
+    // starting another gesture (restoring it mid-gesture would cancel it).
+    let expressionTimer: number | null = null
+    const restoreExpression = () => {
+      if (expressionTimer === null) return
+      window.clearTimeout(expressionTimer)
+      expressionTimer = null
+      engine?.setExpression(expression)
+    }
+
+    const clearGuideOverrides = () => {
+      restoreExpression()
+      if (talkTimer !== null) {
+        window.clearTimeout(talkTimer)
+        talkTimer = null
+      }
+      if (gazeOverrideTimer !== null) {
+        window.clearTimeout(gazeOverrideTimer)
+        gazeOverrideTimer = null
+      }
+      gazeOverrideActive = false
+      engine?.setTalking(false)
+    }
+
+    const isInViewport = () => {
+      const rect = root.getBoundingClientRect()
+      return rect.bottom > 0 && rect.top < window.innerHeight
+    }
+
+    const syncUi = () => {
+      if (failed) {
+        root.dataset.avatarState = 'fallback'
+        root.dataset.avatarLive = 'false'
+        if (toggle) toggle.hidden = true
+        return
+      }
+      root.dataset.avatarState = desiredRunning ? 'running' : 'paused'
+      const live = desiredRunning && !!engine
+      root.dataset.avatarLive = live ? 'true' : 'false'
+      if (toggle) {
+        toggle.hidden = false
+        toggle.setAttribute('aria-pressed', String(desiredRunning))
+        const label = desiredRunning
+          ? 'Pause 2.5D avatar animation'
+          : 'Resume 2.5D avatar animation'
+        toggle.setAttribute('aria-label', label)
+        toggle.title = label
+      }
+    }
+
+    const syncPlayback = () => {
+      if (!engine || destroyed) return
+      const shouldTick =
+        !pageHidden &&
+        desiredRunning &&
+        inViewport &&
+        document.visibilityState === 'visible'
+      if (shouldTick) {
+        engine.start()
+      } else {
+        clearGuideOverrides()
+        engine.pause()
+      }
+    }
+
+    const ensureEngine = () => {
+      if (engine || loading || failed || destroyed || contextLost) return
+      loading = createAvatarEngine({
+        canvas,
+        expression,
+        framing,
+        wink: quiet,
+        maxFps: 30,
+        maxResolution: 640,
+        onReady: () => {
+          syncUi()
+        },
+        onContextLost: () => {
+          clearGuideOverrides()
+          contextLost = true
+          if (engine) {
+            engine.destroy()
+            engine = null
+          }
+          syncUi()
+        },
+        onError: () => {
+          failed = true
+          if (engine) {
+            engine.destroy()
+            engine = null
+          }
+          syncUi()
+        },
+      })
+        .then((handle) => {
+          if (destroyed) {
+            handle.destroy()
+            return
+          }
+          engine = handle
+          restoreAttempts = 0
+          ;(
+            window as unknown as {
+              __asynctAvatar?: {
+                getFrameCount: () => number
+                isRunning: () => boolean
+                getState: () => string
+                getActiveExpression: () => ExpressionName
+                getActiveGesture: () => GestureName | null
+                triggerGesture: (name: GestureName) => void
+                setExpression: (name: ExpressionName) => void
+                setTalking: (enabled: boolean, autoStopMs?: number) => void
+                speak: (text: string, baseCharMs?: number) => number
+                setGazeOverride: (
+                  nx: number | null,
+                  ny: number | null,
+                  durationMs?: number,
+                ) => void
+              }
+            }
+          ).__asynctAvatar = {
+            getFrameCount: () => engine?.getFrameCount() ?? 0,
+            isRunning: () => engine?.isRunning() ?? false,
+            getState: () => root.dataset.avatarState ?? 'paused',
+            getActiveExpression: () =>
+              engine?.getActiveExpression() ?? expression,
+            getActiveGesture: () => engine?.getActiveGesture() ?? null,
+            triggerGesture: (name: GestureName) => {
+              restoreExpression()
+              engine?.triggerGesture(name)
+            },
+            setExpression: (name: ExpressionName) => {
+              if (!engine || !desiredRunning) return
+              restoreExpression()
+              engine.setExpression(name)
+              expressionTimer = window.setTimeout(restoreExpression, 2200)
+            },
+            setTalking: (enabled: boolean, autoStopMs?: number) => {
+              if (talkTimer !== null) {
+                window.clearTimeout(talkTimer)
+                talkTimer = null
+              }
+              if (!engine || !desiredRunning) {
+                engine?.setTalking(false)
+                return
+              }
+              engine.setTalking(enabled)
+              if (enabled && autoStopMs && autoStopMs > 0) {
+                talkTimer = window.setTimeout(() => {
+                  talkTimer = null
+                  engine?.setTalking(false)
+                }, autoStopMs)
+              }
+            },
+            speak: (text: string, baseCharMs = 42) => {
+              if (talkTimer !== null) {
+                window.clearTimeout(talkTimer)
+                talkTimer = null
+              }
+              if (!engine || !desiredRunning) return 0
+              return engine.speak(text, baseCharMs)
+            },
+            setGazeOverride: (
+              nx: number | null,
+              ny: number | null,
+              durationMs?: number,
+            ) => {
+              if (gazeOverrideTimer !== null) {
+                window.clearTimeout(gazeOverrideTimer)
+                gazeOverrideTimer = null
+              }
+              if (!engine || !desiredRunning || nx === null || ny === null) {
+                gazeOverrideActive = false
+                if (engine && desiredRunning) engine.setPointer(0, 0)
+                return
+              }
+              gazeOverrideActive = true
+              engine.setPointer(nx, ny)
+              if (durationMs && durationMs > 0) {
+                gazeOverrideTimer = window.setTimeout(() => {
+                  gazeOverrideTimer = null
+                  gazeOverrideActive = false
+                  engine?.setPointer(0, 0)
+                }, durationMs)
+              }
+            },
+          }
+          syncUi()
+          syncPlayback()
+          root.dispatchEvent(
+            new CustomEvent('asynctos:avatar-ready', { bubbles: true }),
+          )
+        })
+        .catch(() => {
+          if (destroyed) return
+          failed = true
+          syncUi()
+        })
+        .finally(() => {
+          loading = null
+        })
+    }
+
+    const setDesired = (next: boolean) => {
+      desiredRunning = next
+      if (desiredRunning && !failed) {
+        ensureEngine()
+      }
+      syncUi()
+      syncPlayback()
+    }
+
+    const syncInitial = () => {
+      const saved = readSaved()
+      if (reducedMotion.matches) {
+        setDesired(false)
+      } else if (saved) {
+        setDesired(saved === 'running')
+      } else {
+        setDesired(true)
+      }
+    }
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (
+        event.pointerType !== 'mouse' ||
+        !engine ||
+        !engine.isRunning() ||
+        gazeOverrideActive
+      ) {
+        return
+      }
+      const rect = root.getBoundingClientRect()
+      const cx = rect.left + rect.width * 0.5
+      const cy = rect.top + rect.height * 0.35
+      const radius = Math.max(window.innerWidth * 0.42, rect.width * 1.4, 240)
+      const nx = (event.clientX - cx) / radius
+      const ny = -(event.clientY - cy) / radius
+      engine.setPointer(nx, ny)
+    }
+
+    const resetPointer = () => {
+      engine?.setPointer(0, 0)
+    }
+
+    if (!quiet) window.addEventListener('pointermove', onPointerMove, { passive: true })
+    document.documentElement.addEventListener('pointerleave', resetPointer)
+    window.addEventListener('blur', resetPointer)
+
+    if (!quiet) stage.addEventListener('click', () => {
+      if (!engine || !desiredRunning) return
+      const next = GESTURE_CYCLE[gestureIndex % GESTURE_CYCLE.length] ?? 'cheer'
+      gestureIndex += 1
+      restoreExpression()
+      engine.triggerGesture(next)
+    })
+
+    toggle?.addEventListener('click', () => {
+      const next = !desiredRunning
+      setDesired(next)
+      if (!reducedMotion.matches) {
+        savePreference(next ? 'running' : 'paused')
+      }
+    })
+
+    reducedMotion.addEventListener('change', () => {
+      syncInitial()
+    })
+
+    document.addEventListener('visibilitychange', () => {
+      syncPlayback()
+    })
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.target === root) {
+              inViewport = entry.isIntersecting
+              syncPlayback()
+            }
+          }
+        },
+        { threshold: 0.05 },
+      )
+      io.observe(root)
+    }
+
+    const onContextRestored = () => {
+      if (destroyed || !contextLost) return
+      if (restoreAttempts >= MAX_RESTORE_ATTEMPTS) {
+        contextLost = false
+        failed = true
+        syncUi()
+        return
+      }
+      restoreAttempts += 1
+      contextLost = false
+      if (desiredRunning && !pageHidden) {
+        ensureEngine()
+      }
+      syncUi()
+      syncPlayback()
+    }
+    canvas.addEventListener('webglcontextrestored', onContextRestored)
+
+    const onPageHide = (event: PageTransitionEvent) => {
+      pageHidden = true
+      clearGuideOverrides()
+      resetPointer()
+      if (event.persisted) {
+        engine?.pause()
+        return
+      }
+      destroyed = true
+      window.removeEventListener('pointermove', onPointerMove)
+      document.documentElement.removeEventListener('pointerleave', resetPointer)
+      window.removeEventListener('blur', resetPointer)
+      canvas.removeEventListener('webglcontextrestored', onContextRestored)
+      engine?.destroy()
+      engine = null
+    }
+
+    const onPageShow = (event: PageTransitionEvent) => {
+      pageHidden = false
+      if (!event.persisted || destroyed) return
+      inViewport = isInViewport()
+      if (engine) {
+        const gl = canvas.getContext('webgl2')
+        if (gl?.isContextLost()) {
+          engine.destroy()
+          engine = null
+        }
+      }
+      syncInitial()
+    }
+
+    window.addEventListener('pagehide', onPageHide)
+    window.addEventListener('pageshow', onPageShow)
+
+    syncInitial()
+  }
+</script>

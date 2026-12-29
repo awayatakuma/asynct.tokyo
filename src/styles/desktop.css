@@ -1,0 +1,430 @@
+:root {
+  --ink: #271655;
+  --line: 2px solid var(--ink);
+  --pink: #ffa5d8;
+  --paper: #fff6ef;
+  --pixel: 'Pixelify Sans', monospace;
+  --bar: clamp(40px, 5.7vh, 54px);
+  --foot: clamp(32px, 4.8vh, 44px);
+  --lift: inset 3px 3px #fffcff, inset -3px -3px #a597da;
+  --safe: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --header-h: calc(var(--bar) + var(--safe-top));
+  --mobile-bottom-clear: calc(124px + var(--safe));
+  --z-scenery: -1;
+  --z-content: 1;
+  --z-window-ui: 2;
+  --z-dock: 10;
+  --z-footer: 12;
+  --z-header: 20;
+  --z-modal: 40;
+  color: var(--ink);
+  font:
+    600 clamp(16px, 1.47vw, 24px)/1.25 'IBM Plex Mono',
+    monospace;
+  background: #63d8ee;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #7140d7;
+  outline-offset: 2px;
+}
+.scenery {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-scenery);
+}
+.icon {
+  width: 2.1em;
+  height: 1.9em;
+  flex: none;
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 1.6em;
+  position: fixed;
+  left: 0;
+  right: 0;
+  background: linear-gradient(110deg, #f4e1f8f7, #e5d6f6f5);
+  border: var(--line);
+  padding: 0 1.5vw;
+}
+header {
+  height: var(--header-h);
+  padding-top: var(--safe-top);
+  top: 0;
+  z-index: var(--z-header);
+  font-size: 1.12em;
+}
+.brand,
+header nav {
+  display: flex;
+  align-items: center;
+}
+.brand {
+  font: 700 1.25em/1 var(--pixel);
+  gap: 0.36em;
+  border-right: var(--line);
+  padding-right: 0.8em;
+}
+.brand .icon {
+  width: 1.9em;
+  height: 1.25em;
+}
+header nav {
+  gap: 1.65em;
+}
+header nav a:hover,
+footer a:hover {
+  text-decoration: underline;
+  text-decoration-color: #ed51af;
+  text-decoration-thickness: 4px;
+}
+.header-meta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.water-toggle {
+  appearance: none;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  color: inherit;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  padding: 2px 4px;
+  min-width: 1.55em;
+  min-height: 1.35em;
+  line-height: 1;
+}
+.water-toggle:hover {
+  background: #f5d8f8;
+  border-color: var(--ink);
+}
+.water-toggle:active {
+  background: var(--pink);
+}
+.water-toggle .icon {
+  width: 1.3em;
+  height: 1.15em;
+}
+.water-toggle .wave-slash {
+  display: none;
+}
+.water-toggle[aria-pressed='false'] {
+  opacity: 0.72;
+}
+.water-toggle[aria-pressed='false'] .wave-slash {
+  display: inline;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-water='running']) .water-toggle {
+    opacity: 0.72;
+  }
+  html:not([data-water='running']) .water-toggle .wave-slash {
+    display: inline;
+  }
+}
+time {
+  border-left: var(--line);
+  padding-left: 0.8em;
+  line-height: 1;
+}
+footer {
+  bottom: 0;
+  height: var(--foot);
+  z-index: var(--z-footer);
+  font-size: 0.88em;
+}
+footer span:first-child {
+  margin-right: auto;
+}
+.shortcuts {
+  position: fixed;
+  top: 16vh;
+  bottom: 11vh;
+  left: 2.4%;
+  width: 11.5%;
+  z-index: var(--z-dock);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+}
+.shortcuts a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 1em;
+}
+.shortcuts .icon {
+  width: min(6.7vw, 10vh);
+  height: min(6vw, 9vh);
+  filter: drop-shadow(2px 3px #64388a55);
+}
+.shortcuts span {
+  background: #fff7f4;
+  border: var(--line);
+  border-radius: 4px;
+  padding: 0.02em 0.7em;
+  box-shadow: inset -2px -2px #cebcfc;
+}
+.shortcuts a:hover span,
+.shortcuts a:focus-visible span {
+  background: var(--pink);
+}
+.shortcuts a:first-child {
+  display: none;
+}
+main {
+  position: relative;
+  z-index: var(--z-content);
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--header-h) + 1rem) 0 calc(var(--foot) + 1rem);
+}
+.window {
+  width: min(68vw, 1130px);
+  border: 3px solid var(--ink);
+  padding: 6px;
+  border-radius: 12px;
+  box-shadow:
+    inset 3px 3px white,
+    inset -3px -3px #8a79ce,
+    4px 5px #34225eb0;
+  background: linear-gradient(110deg, #fff9f4, #fff2ed);
+}
+h1 {
+  background: linear-gradient(95deg, #c8bafd, #9d97f5);
+  border: var(--line);
+  box-shadow: var(--lift);
+  padding: 0.13em 0.32em 0.13em 0.55em;
+  font: 700 1.48em/1.18 var(--pixel);
+  display: flex;
+  gap: 0.42em;
+  align-items: center;
+  border-radius: 5px 5px 0 0;
+}
+h1 .icon {
+  width: 1.36em;
+  height: 1.13em;
+}
+h1 a,
+.toolbar a,
+.visit {
+  display: grid;
+  place-items: center;
+  border: var(--line);
+  box-shadow: var(--lift);
+  background: linear-gradient(#f5e9ff, #dfcafa);
+  border-radius: 5px;
+}
+h1 a {
+  margin-left: auto;
+  font: 600 1em/1 'IBM Plex Mono';
+  width: 1.17em;
+  height: 1.1em;
+}
+h1 a:hover,
+.toolbar a:hover,
+.visit:hover {
+  background: var(--pink);
+}
+h1 a:active,
+.toolbar a:active,
+.visit:active {
+  box-shadow: inset 2px 2px #9365c8;
+}
+@media (max-width: 760px) {
+  :root {
+    font-size: clamp(16px, 4.9vw, 21px);
+    --bar: clamp(36px, 9.6vw, 48px);
+    --foot: calc(78px + var(--safe));
+  }
+  .scenery {
+    height: 100svh;
+  }
+  header {
+    padding: var(--safe-top) 3vw 0;
+    gap: 0.45em;
+    font-size: 1em;
+  }
+  .header-meta {
+    gap: 0.35em;
+  }
+  .water-toggle {
+    min-width: 30px;
+    min-height: 30px;
+    padding: 2px;
+  }
+  .water-toggle .icon {
+    width: 24px;
+    height: 22px;
+  }
+  time {
+    padding-left: 0.55em;
+  }
+  .brand {
+    border: none;
+    padding-right: 0;
+    font-size: 1.25em;
+  }
+  header nav,
+  .shortcuts a:last-child {
+    display: none;
+  }
+  footer {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(30px + var(--safe));
+    padding: 0 12px var(--safe);
+    gap: 1.1em;
+    justify-content: center;
+    font-size: 12.5px;
+    border-top: var(--line);
+    z-index: var(--z-footer);
+  }
+  footer span:first-child {
+    display: none;
+  }
+  .shortcuts {
+    left: 3%;
+    right: 3%;
+    bottom: calc(40px + var(--safe));
+    top: auto;
+    width: auto;
+    height: 68px;
+    flex-direction: row;
+    border: var(--line);
+    border-radius: 9px;
+    box-shadow:
+      var(--lift),
+      2px 3px #33255c;
+    background: #f9e8ff;
+    z-index: var(--z-dock);
+    padding: 5px;
+  }
+  .shortcuts a,
+  .shortcuts a:first-child {
+    display: flex;
+    gap: 1px;
+    width: 24%;
+    height: 100%;
+    justify-content: center;
+    border: 2px solid transparent;
+    border-radius: 6px;
+  }
+  .shortcuts a[aria-current],
+  .shortcuts a:hover {
+    border: var(--line);
+    background: var(--pink);
+  }
+  .shortcuts .icon {
+    width: 39px;
+    height: 33px;
+    filter: none;
+  }
+  .shortcuts span,
+  .shortcuts a:hover span {
+    background: none;
+    border: none;
+    box-shadow: none;
+    font-size: 14px;
+    padding: 0;
+  }
+  .shortcuts b {
+    display: none;
+  }
+  main {
+    place-items: start center;
+    padding: calc(var(--safe-top) + clamp(86px, 16svh, 158px)) 0
+      var(--mobile-bottom-clear);
+  }
+  .window {
+    width: min(90vw, 520px);
+    padding: 4px;
+    border-width: 2px;
+    border-radius: 9px;
+  }
+  h1 {
+    font-size: 1.22em;
+  }
+  h1 a {
+    height: 1.18em;
+  }
+  html {
+    scroll-padding: calc(var(--header-h) + 10px) 0 calc(var(--foot) + 18px);
+  }
+}
+
+@media (min-width: 761px) {
+  main {
+    padding-left: 4vw;
+    padding-top: calc(var(--header-h) + 2rem);
+  }
+  .shortcuts .icon {
+    width: min(7vw, 11vh);
+    height: min(6.4vw, 10vh);
+  }
+  .shortcuts span {
+    font-size: 1.06em;
+  }
+  h1 {
+    font:
+      600 1.35em/1.2 'IBM Plex Mono',
+      monospace;
+  }
+}
+@media (max-width: 760px) {
+  main:has(.ready):not(:has(.pick[aria-expanded='true'])) {
+    padding-top: calc(var(--safe-top) + 20svh);
+  }
+}
+
+footer a.copyright-egg,
+footer a.copyright-egg:hover,
+footer a.copyright-egg:focus,
+footer a.copyright-egg:focus-visible {
+  text-decoration: none;
+}
+
+/* Small chain link in the current text colour, including on dark terminal output. */
+.link-mark, .external-link::after, .blog-link-card .link-card-host::after,
+.ext-arrow, .visit::after, .db-result-link[target="_blank"]::after {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.13em;
+  margin-inline-start: 0.25em;
+  background: currentColor;
+  mask: url('/chain.svg') center / contain no-repeat;
+}

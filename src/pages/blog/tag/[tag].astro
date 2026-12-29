@@ -1,0 +1,93 @@
+---
+import Desktop from '../../../layouts/Desktop.astro'
+import { getAllPosts, getAllTags, type BlogPost } from '../../../lib/blog'
+import '../../../styles/blog.css'
+
+export async function getStaticPaths() {
+  const [posts, tags] = await Promise.all([getAllPosts(), getAllTags()])
+  return tags.map(({ tag }) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: posts.filter((p) => p.tags.includes(tag)),
+      totalCount: posts.length,
+      allTags: tags,
+    },
+  }))
+}
+
+interface Props {
+  tag: string
+  posts: BlogPost[]
+  totalCount: number
+  allTags: Array<{ tag: string; count: number }>
+}
+
+const { tag, posts, totalCount, allTags } = Astro.props
+---
+
+<Desktop
+  title={`Blog · #${tag}`}
+  icon="blog"
+  current="Blog"
+  pageClass="page-blog"
+  description={`Posts tagged #${tag} on asynctOS Blog.`}
+  ogImage="/og/blog.png"
+  loadJpFont
+>
+  <div class="blog-shell">
+    <div class="blog-intro">
+      <h2 class="blog-heading">#{tag}</h2>
+      <span class="blog-count">{posts.length} posts</span>
+    </div>
+
+    <nav class="blog-tags-bar" aria-label="Blog tags">
+      <a class="blog-tag-pill" href="/blog">All ({totalCount})</a>
+      {allTags.map((t) => (
+        <a
+          class:list={['blog-tag-pill', t.tag === tag && 'is-active']}
+          href={`/blog/tag/${encodeURIComponent(t.tag)}`}
+          aria-current={t.tag === tag ? 'page' : undefined}
+        >
+          #{t.tag} ({t.count})
+        </a>
+      ))}
+    </nav>
+
+    <ul class="blog-list">
+      {posts.map((post) => (
+        <li>
+          <article class="blog-card">
+            <a class="blog-card-link" href={`/blog/${post.slug}`}>
+              <div class="blog-card-top">
+                <span class="blog-card-emoji" aria-hidden="true">
+                  {post.emoji}
+                </span>
+                <span class="blog-card-meta">
+                  <time datetime={post.date}>{post.date}</time> ·{' '}
+                  {post.readingMinutes} min
+                </span>
+              </div>
+              <h3 class="blog-card-title">{post.title}</h3>
+              {post.description && (
+                <p class="blog-card-desc">{post.description}</p>
+              )}
+            </a>
+            {post.tags.length > 0 && (
+              <div class="blog-card-tags">
+                {post.tags.map((t) => (
+                  <a
+                    class="blog-card-tag"
+                    href={`/blog/tag/${encodeURIComponent(t)}`}
+                  >
+                    #{t}
+                  </a>
+                ))}
+              </div>
+            )}
+          </article>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Desktop>

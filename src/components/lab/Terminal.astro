@@ -1,0 +1,1398 @@
+---
+import Desktop from '../../layouts/Desktop.astro'
+import {
+  profile,
+  careerHistory,
+  educationHistory,
+  certifications,
+  contactSnippet,
+} from '../../about'
+import { works } from '../../works'
+import { getAllPosts } from '../../lib/blog'
+import {
+  executeTerminalCommand,
+  type TerminalDataPayload,
+  type TerminalSessionState,
+} from '../../lib/lab/terminal-engine'
+import '../../styles/lab.css'
+
+interface Props {
+  home?: boolean
+}
+
+const { home = false } = Astro.props
+const posts = await getAllPosts()
+
+const terminalPayload: TerminalDataPayload = {
+  home,
+  portrait: true,
+  profile,
+  careerHistory,
+  educationHistory,
+  certifications,
+  contactSnippet,
+  works: works.map((w) => ({
+    id: w.id,
+    title: w.title,
+    summary: w.summary,
+    url: w.url,
+    provider: w.provider,
+  })),
+  posts: posts.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    date: p.date,
+    emoji: p.emoji,
+    readingMinutes: p.readingMinutes,
+    tags: p.tags,
+  })),
+}
+
+const initialSession: TerminalSessionState = {
+  petCount: 0,
+  sudoCount: 0,
+  history: [],
+  scene: 'day',
+  themeMode: 'auto',
+}
+const initialWhoami = executeTerminalCommand(
+  'whoami',
+  terminalPayload,
+  initialSession,
+)
+const serializedPayload = JSON.stringify(terminalPayload).replace(/</g, '\\u003c')
+
+const QUICK_COMMANDS: readonly string[] = [
+  'help',
+  'chibi summon',
+  'chibi bye',
+  'theme day',
+  'theme night',
+  'sudo coffee',
+  'clear',
+]
+---
+
+<Desktop
+  title="terminal.exe"
+  icon="github"
+  current={home ? 'Home' : 'Terminal'}
+  pageClass={home ? 'page-lab-d page-terminal-home' : 'page-lab-d'}
+  description="Explore asynct's projects, engineering blog, and profile in the interactive asynctOS terminal."
+  robots={home ? 'index,follow' : 'noindex,follow'}
+  canonical="https://asynct.tokyo/"
+>
+  <div
+    class="term-shell"
+    data-term-root
+    data-avatar-mode="2.5d"
+    data-avatar-state="paused"
+    data-avatar-live="false"
+    data-avatar-ready="false"
+  >
+    <aside class="term-companion" aria-label="asynct guide">
+      <div class="term-hero">
+        <span class="term-eyebrow">WELCOME TO</span>
+        <h2 class="term-brand">{profile.handle}</h2>
+      </div>
+
+      <div class="term-avatar-frame" data-term-avatar-frame>
+        <div
+          class="term-avatar-stage"
+          data-term-avatar-stage
+          role="button"
+          tabindex="0"
+          aria-label="Talk to asynct"
+        >
+          <img
+            class="term-fallback"
+            src="/profile.webp"
+            srcset="/profile-320.webp 320w, /profile.webp 512w"
+            sizes="(max-width: 760px) 120px, 260px"
+            alt={profile.handle}
+            width="512"
+            height="512"
+            decoding="async"
+            loading="eager"
+            fetchpriority="high"
+          />
+          <canvas class="term-canvas" aria-hidden="true"></canvas>
+
+        </div>
+
+        <button
+          type="button"
+          class="lab-avatar-toggle"
+          data-term-toggle
+          hidden
+          aria-pressed="false"
+          aria-label="Pause 2.5D avatar animation"
+          title="Pause 2.5D avatar animation"
+        >
+          <span class="lab-avatar-toggle-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="term-status-row">
+        <span class="term-status-dot" aria-hidden="true"></span>
+        <span class="term-expr-readout" data-term-expr>2.5D · smile</span>
+      </div>
+    </aside>
+
+    <!-- Interactive terminal column -->
+    <div class="term-console">
+      <div class="term-screen" data-term-screen>
+        <div
+          class="term-log"
+          data-term-log
+          data-intro="pending"
+          role="log"
+          aria-live="polite"
+          aria-label="asynctOS terminal output"
+        >
+          <p class="term-line kind-cmd">asynct@tokyo:~$ <span data-typed>whoami</span></p>
+          {initialWhoami.lines.map((line) => (
+            <p data-result class={`term-line kind-${line.kind}`}>
+              {line.href ? (
+                <a
+                  class:list={['term-link', line.external && 'external-link']}
+                  href={line.href}
+                  target={line.external ? '_blank' : undefined}
+                  rel={line.external ? 'noopener noreferrer' : undefined}
+                >
+                  {line.text}
+                </a>
+              ) : (
+                line.text
+              )}
+            </p>
+          ))}
+          <p data-result class="term-line kind-system">
+            Type a command or tap a chip below.
+          </p>
+        </div>
+
+        <form
+          class="term-form"
+          data-term-form
+          data-has-input="false"
+          autocomplete="off"
+        >
+          <label class="term-prompt" for="asynct-term-input">
+            asynct@tokyo:~$
+          </label>
+          <input
+            id="asynct-term-input"
+            class="term-input"
+            data-term-input
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="type a command…"
+          />
+          <button type="submit" class="term-run-btn" data-term-run>Run</button>
+        </form>
+
+        <div class="term-hint-line" data-term-hint aria-live="polite">
+          Tap a chip to auto-type &amp; run · Enter runs · Tab completes
+        </div>
+      </div>
+
+      <div class="term-chips" role="group" aria-label="Command suggestions">
+        {QUICK_COMMANDS.map((cmd) => (
+          <button
+            type="button"
+            class="term-chip"
+            data-term-chip={cmd}
+            data-staged="false"
+          >
+            {cmd}
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <script
+    is:inline
+    type="application/json"
+    id="lab-d-payload"
+    set:html={serializedPayload}
+  ></script>
+</Desktop>
+
+<style>
+  :global(.page-lab-d main) {
+    padding-top: calc(var(--header-h) + 0.9rem);
+    padding-bottom: calc(var(--foot) + 0.9rem);
+  }
+
+  :global(.page-lab-d .window) {
+    width: min(76vw, 1020px);
+  }
+
+  .term-shell {
+    border: var(--line);
+    border-top: none;
+    border-radius: 0 0 5px 5px;
+    background: var(--paper);
+    padding: clamp(0.68rem, 1.4vw, 1rem);
+    display: grid;
+    grid-template-columns: minmax(205px, 248px) minmax(0, 1fr);
+    gap: clamp(0.7rem, 1.4vw, 1rem);
+    align-items: start;
+  }
+
+  :global(html[data-scene='night']) .term-shell {
+    background: #f3ecfc;
+  }
+
+  /* Companion column */
+  .term-companion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .term-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+    padding: 0.05rem 0.1rem 0.18rem;
+  }
+
+  .term-eyebrow {
+    font: 700 10.5px/1.1 'IBM Plex Mono', monospace;
+    letter-spacing: 0.14em;
+    color: #6b56a6;
+  }
+
+  .term-brand {
+    margin: 0;
+    width: fit-content;
+    max-width: 100%;
+    position: relative;
+    padding-bottom: 0.12em;
+    font: 700 clamp(2rem, min(3vw, 5.4vh), 2.7rem)/0.98 var(--pixel);
+    color: var(--ink);
+  }
+
+  .term-brand::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 38%;
+    height: 0.12em;
+    background: #f25cb3;
+  }
+
+  .term-avatar-frame {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    padding: 4px;
+    background: #1b1742;
+    border: 2px solid var(--ink);
+    border-radius: 7px;
+    box-shadow:
+      inset 1.5px 1.5px #574596,
+      2px 3px rgba(39, 22, 85, 0.28);
+    overflow: hidden;
+  }
+
+  .term-avatar-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: clip;
+    border-radius: 4px;
+    background: radial-gradient(
+      circle at 50% 28%,
+      #3c2f87 0%,
+      #211952 62%,
+      #141036 100%
+    );
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .term-avatar-stage:focus-visible {
+    outline: 3px solid #a1c7f4;
+    outline-offset: -3px;
+  }
+
+  .term-fallback,
+  .term-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.13);
+    clip-path: inset(6%);
+  }
+
+  .term-canvas {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .term-shell[data-avatar-ready='true'] .term-fallback {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .term-shell[data-avatar-ready='true'] .term-canvas {
+    opacity: 1;
+  }
+
+  .term-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0.34rem 0.62rem;
+    border: 1.5px solid #cbbde3;
+    border-radius: 6px;
+    background: #faf8ff;
+    color: #463766;
+    font: 600 11.5px/1.25 'IBM Plex Mono', monospace;
+  }
+  .term-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5ee6be;
+    border: 1.5px solid var(--ink);
+    flex: none;
+  }
+  .term-shell[data-avatar-state='paused'] .term-status-dot {
+    background: #cbbde3;
+  }
+  .term-expr-readout {
+    margin-left: auto;
+  }
+  .term-log :global(.kind-voice) {
+    color: #e4dfef;
+    padding: .25em 0 .25em .8em;
+    border-left: 2px solid #af9ada;
+    white-space: normal;
+  }
+  .term-log :global(.kind-voice strong) { color: #d2b9fa; margin-right: .7em; }
+
+  /* Terminal panel */
+  .term-console {
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+    min-width: 0;
+  }
+
+  .term-screen {
+    display: flex;
+    flex-direction: column;
+    border: 2px solid var(--ink);
+    border-radius: 7px;
+    background: #1c1d2b;
+    box-shadow:
+      inset 2px 2px rgba(214, 198, 255, 0.25),
+      inset -2px -2px rgba(96, 74, 168, 0.35);
+    color: #f2edff;
+    overflow: hidden;
+  }
+
+  .term-log {
+    height: clamp(220px, 34vh, 300px);
+    overflow-y: auto;
+    padding: 0.62rem 0.75rem 0.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    font: 500 clamp(13px, 0.96vw, 15px)/1.55 'IBM Plex Mono', monospace;
+    scrollbar-width: thin;
+    scrollbar-color: #7c67c4 #1a1744;
+  }
+
+  .term-log :global(.term-line) {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .term-log :global(.kind-cmd) {
+    color: #9bcfc1;
+    margin-top: 0.24rem;
+  }
+
+  .term-log :global(.kind-cmd:first-child) {
+    margin-top: 0;
+  }
+
+  .term-log :global(.kind-accent) {
+    color: #f0e6d4;
+  }
+
+  .term-log :global(.kind-system) {
+    color: #a7abc2;
+  }
+
+  .term-log :global(.kind-output) {
+    color: #d8dce9;
+  }
+
+  .term-log :global(.kind-ascii) {
+    color: #b9abd9;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .term-log :global(.kind-error) {
+    color: #ffaba1;
+  }
+
+  .term-log :global(.term-link) {
+    color: #a1c7f4;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .term-log :global(.term-link:hover) {
+    color: #d1bbec;
+  }
+
+  .term-log :global(.term-inline-cmd) {
+    appearance: none;
+    display: inline;
+    padding: 0.04rem 0.26rem;
+    margin: 0 -0.26rem;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    white-space: pre-wrap;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: rgba(124, 248, 226, 0.55);
+    text-underline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .term-log :global(.term-inline-cmd:hover) {
+      background: rgba(158, 130, 245, 0.24);
+      color: #a1c7f4;
+    }
+  }
+
+  .term-log :global(.term-inline-cmd:focus-visible) {
+    outline: 2px solid #a1c7f4;
+    outline-offset: 1px;
+  }
+
+  .term-form {
+    display: flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.42rem 0.62rem;
+    border-top: 1.5px solid #393c51;
+    background: #222434;
+  }
+
+  .term-prompt {
+    flex: none;
+    color: #9bcfc1;
+    font: 600 clamp(11.8px, 0.84vw, 13.2px)/1.2 'IBM Plex Mono', monospace;
+    user-select: none;
+  }
+
+  .term-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    font: 600 clamp(12.8px, 0.88vw, 14px)/1.3 'IBM Plex Mono', monospace;
+    outline: none;
+  }
+
+  .term-input::placeholder {
+    color: #a5a8bf;
+  }
+
+  .term-run-btn {
+    flex: none;
+    min-height: 28px;
+    padding: 0.16rem 0.62rem;
+    border: 1.5px solid #9e82f5;
+    border-radius: 5px;
+    background: #373850;
+    color: #f6efff;
+    font: 700 12px/1 'IBM Plex Mono', monospace;
+    cursor: pointer;
+    transition:
+      background 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .term-form[data-has-input='true'] .term-run-btn {
+    background: linear-gradient(180deg, #d2c2fe 0%, #b6a5eb 100%);
+    border-color: #ffe8f6;
+    color: #1c103b;
+  }
+
+  .term-form[data-typing='typing'] .term-input {
+    color: #e6fbff;
+  }
+
+  .term-form[data-typing='enter'] .term-run-btn {
+    background: var(--pink);
+    border-color: #ffe8f6;
+    color: var(--ink);
+    transform: translate(1px, 1px);
+    box-shadow: inset 1.5px 1.5px #9365c8;
+  }
+
+  @media (hover: hover) {
+    .term-run-btn:hover {
+      background: #d6caff;
+      border-color: #ffe8f6;
+      color: #1c103b;
+    }
+  }
+
+  .term-hint-line {
+    padding: 0.22rem 0.68rem;
+    border-top: 1px solid #32354a;
+    background: #191a27;
+    font: 600 11px/1.25 'IBM Plex Mono', monospace;
+    color: #acafc7;
+    overflow-wrap: anywhere;
+  }
+
+  .term-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .term-chip {
+    min-height: 28px;
+    padding: 0.16rem 0.5rem;
+    border: 1.5px solid #7d67b8;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #fcf8ff 0%, #ede3fb 100%);
+    box-shadow: inset 1px 1px #ffffff;
+    font: 600 11.8px/1.1 'IBM Plex Mono', monospace;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .term-chip[data-staged='true'] {
+    background: linear-gradient(180deg, #ffc3e7 0%, #f79ad5 100%);
+    border-color: var(--ink);
+    box-shadow: inset 1px 1px #ffeaf7;
+  }
+
+  @media (hover: hover) {
+    .term-chip:hover {
+      background: var(--pink);
+      border-color: var(--ink);
+    }
+  }
+
+  .term-chip:focus-visible,
+  .term-run-btn:focus-visible {
+    outline: 3px solid #a1c7f4;
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .term-run-btn {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 761px) and (max-width: 1080px) {
+    :global(.page-lab-d main) {
+      padding-left: clamp(120px, 16vw, 154px);
+      padding-right: clamp(16px, 3vw, 32px);
+    }
+    :global(.page-lab-d .window) {
+      width: min(100%, 780px);
+    }
+    .term-shell {
+      grid-template-columns: minmax(185px, 218px) minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 760px) {
+    :global(.page-lab-d main) {
+      padding: calc(var(--header-h) + 10px) 0 var(--mobile-bottom-clear);
+    }
+    :global(.page-lab-d .window) {
+      width: min(94vw, 520px);
+    }
+    .term-shell {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0.52rem;
+      gap: 0.5rem;
+    }
+    .term-companion {
+      display: grid;
+      grid-template-columns: 94px minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-items: center;
+      gap: 0.18rem 0.56rem;
+    }
+    .term-avatar-frame {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      width: 94px;
+      height: 94px;
+      padding: 3px;
+    }
+    .term-hero {
+      grid-column: 2;
+      grid-row: 1;
+      padding: 0;
+      gap: 0.06rem;
+    }
+    .term-eyebrow {
+      font-size: 9.5px;
+    }
+    .term-brand {
+      font-size: 1.7rem;
+    }
+    .term-status-row {
+      grid-column: 2;
+      grid-row: 2;
+      justify-content: flex-start;
+      padding: 0;
+      background: none;
+      border: none;
+      font-size: 11px;
+      gap: 5px;
+    }
+    .term-expr-readout {
+      margin-left: 0;
+    }
+    .term-avatar-frame .lab-avatar-toggle {
+      right: 3px;
+      bottom: 3px;
+      width: 22px;
+      height: 22px;
+      border-width: 1.5px;
+    }
+    .term-log {
+      height: clamp(148px, 24svh, 204px);
+      padding: 0.48rem 0.56rem;
+      font-size: 11.6px;
+      line-height: 1.38;
+    }
+    .term-form {
+      padding: 0.36rem 0.46rem;
+      gap: 0.3rem;
+    }
+    .term-prompt {
+      font-size: 11px;
+    }
+    .term-input {
+      font-size: 12.5px;
+    }
+    .term-run-btn {
+      min-height: 30px;
+      padding: 0.16rem 0.56rem;
+    }
+    .term-hint-line {
+      font-size: 10.5px;
+      padding: 0.18rem 0.5rem;
+    }
+    .term-chips {
+      gap: 0.26rem;
+    }
+    .term-chip {
+      min-height: 30px;
+      font-size: 11px;
+      padding: 0.16rem 0.44rem;
+    }
+  }
+
+  @media (min-width: 761px) {
+    :global(body.page-lab-d main) {
+      padding-top: calc(var(--header-h) + 1rem);
+      padding-bottom: calc(var(--foot) + 1rem);
+    }
+    .term-log {
+      height: clamp(160px, calc(100svh - 535px), 270px);
+    }
+  }
+
+  /* Keep the dock and resident pet clear of terminal controls on short screens. */
+  @media (max-width: 760px) {
+    .term-chips {
+      max-height: clamp(64px, calc(76svh - 505px - var(--safe-top) - var(--safe)), 185px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+    :global(body.page-lab-d main) {
+      padding-bottom: calc(var(--mobile-bottom-clear) + 82px);
+    }
+  }
+
+  @media (max-width: 360px) {
+    :global(.page-lab-d main) {
+      padding-top: calc(var(--header-h) + 6px);
+    }
+    .term-shell {
+      padding: 0.44rem;
+      gap: 0.42rem;
+    }
+    .term-companion {
+      grid-template-columns: 78px minmax(0, 1fr);
+      gap: 0.12rem 0.44rem;
+    }
+    .term-brand {
+      font-size: 1.45rem;
+    }
+    .term-avatar-frame {
+      width: 78px;
+      height: 78px;
+    }
+    .term-avatar-frame .lab-avatar-toggle {
+      right: 2px;
+      bottom: 2px;
+      width: 20px;
+      height: 20px;
+    }
+    .term-log {
+      height: clamp(134px, 21svh, 162px);
+      gap: 2px;
+      padding: 0.42rem 0.48rem;
+      font-size: 11px;
+    }
+    .term-chip[data-term-chip="sudo coffee"] { display: none; }
+    .term-prompt {
+      display: none;
+    }
+    .term-chip {
+      min-height: 28px;
+      font-size: 10.5px;
+      padding: 0.14rem 0.38rem;
+    }
+  }
+</style>
+
+<script>
+  import { playCommandIntro } from '../../lib/command-intro'
+  import { buildLipSyncTimeline } from '../../lib/avatar-rig/lipsync'
+  import { createLabAvatarController } from '../../lib/lab/avatar-controller'
+  import {
+    createDialoguePicker,
+    type TerminalGuideEvent,
+    type VoiceEvent,
+  } from '../../lib/lab/terminal-dialogue'
+  import {
+    completeTerminalInput,
+    computeTokyoScene,
+    executeTerminalCommand,
+    type TerminalDataPayload,
+    type TerminalOutputLine,
+    type TerminalSessionState,
+  } from '../../lib/lab/terminal-engine'
+
+  const DEFAULT_HINT =
+    'Tap a chip to auto-type & run · Enter runs · Tab completes'
+  const TAP_STREAK_WINDOW_MS = 2400
+  const root = document.querySelector<HTMLElement>('[data-term-root]')
+  const avatarFrame = document.querySelector<HTMLElement>(
+    '[data-term-avatar-frame]',
+  )
+  const avatarStage = document.querySelector<HTMLElement>(
+    '[data-term-avatar-stage]',
+  )
+  const canvas = document.querySelector<HTMLCanvasElement>('.term-canvas')
+  const toggle = document.querySelector<HTMLButtonElement>('[data-term-toggle]')
+  const exprEl = document.querySelector<HTMLElement>('[data-term-expr]')
+
+  const logEl = document.querySelector<HTMLElement>('[data-term-log]')
+  const form = document.querySelector<HTMLFormElement>('[data-term-form]')
+  const input = document.querySelector<HTMLInputElement>('[data-term-input]')
+  const runBtn = document.querySelector<HTMLButtonElement>('[data-term-run]')
+  const hintEl = document.querySelector<HTMLElement>('[data-term-hint]')
+  const chips = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-term-chip]'),
+  )
+  const payloadEl = document.getElementById('lab-d-payload')
+
+  if (
+    root &&
+    avatarFrame &&
+    avatarStage &&
+    canvas &&
+    logEl &&
+    form &&
+    input &&
+    runBtn &&
+    payloadEl
+  ) {
+    const data = JSON.parse(payloadEl.textContent || '{}') as TerminalDataPayload
+    playCommandIntro(root)
+    const picker = createDialoguePicker()
+
+    const SCENE_STORAGE_KEY = 'asynctos:scene'
+    const readSessionScene = (): 'day' | 'night' | null => {
+      try {
+        const saved = sessionStorage.getItem(SCENE_STORAGE_KEY)
+        return saved === 'day' || saved === 'night' ? saved : null
+      } catch {
+        return null
+      }
+    }
+    const writeSessionScene = (mode: 'day' | 'night' | 'auto') => {
+      try {
+        if (mode === 'auto') sessionStorage.removeItem(SCENE_STORAGE_KEY)
+        else sessionStorage.setItem(SCENE_STORAGE_KEY, mode)
+      } catch {}
+    }
+
+    const initialParam = new URLSearchParams(location.search).get('scene')
+    const initialSessionScene = readSessionScene()
+    const initialMode: 'day' | 'night' | 'auto' =
+      initialParam === 'day' || initialParam === 'night'
+        ? initialParam
+        : initialSessionScene ?? 'auto'
+
+    const session: TerminalSessionState = {
+      petCount: 0,
+      sudoCount: 0,
+      history: [],
+      scene:
+        document.documentElement.dataset.scene === 'night' ? 'night' : 'day',
+      themeMode: initialMode,
+    }
+
+    let historyCursor = 0
+    let activeThemeOverride: 'day' | 'night' | 'auto' | null = null
+    let tapCount = 0
+    let lastTapAt = 0
+    const applyThemeMode = (mode: 'day' | 'night' | 'auto') => {
+      activeThemeOverride = mode
+      session.themeMode = mode
+      writeSessionScene(mode)
+      const resolved = mode === 'auto' ? computeTokyoScene() : mode
+      session.scene = resolved
+      document.documentElement.dataset.scene = resolved
+
+      const url = new URL(location.href)
+      if (url.searchParams.has('scene')) {
+        if (mode === 'auto') {
+          url.searchParams.delete('scene')
+        } else {
+          url.searchParams.set('scene', mode)
+        }
+        history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
+      }
+      window.dispatchEvent(new Event('lab:scenechange'))
+      window.dispatchEvent(new Event('asynctos:scene-change'))
+    }
+
+    const sceneGuard = new MutationObserver(() => {
+      if (activeThemeOverride === null) {
+        session.scene =
+          document.documentElement.dataset.scene === 'night' ? 'night' : 'day'
+        return
+      }
+      const expected =
+        activeThemeOverride === 'auto'
+          ? computeTokyoScene()
+          : activeThemeOverride
+      if (document.documentElement.dataset.scene !== expected) {
+        document.documentElement.dataset.scene = expected
+      }
+      session.scene = expected
+    })
+    sceneGuard.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-scene'],
+    })
+
+    const updateReadout = (mood?: string, detail?: string) => {
+      if (mood) root.dataset.mood = mood
+      if (exprEl) {
+        exprEl.textContent = `2.5D · ${detail ?? controller.getActiveExpression()}`
+      }
+    }
+
+    const syncControls = () => {
+      if (!toggle) return
+      if (controller.isFailed()) {
+        toggle.hidden = true
+      } else {
+        toggle.hidden = false
+        const running = controller.getState() === 'running'
+        toggle.setAttribute('aria-pressed', String(running))
+        const label = running
+          ? 'Pause 2.5D avatar animation'
+          : 'Resume 2.5D avatar animation'
+        toggle.setAttribute('aria-label', label)
+        toggle.title = label
+      }
+      updateReadout()
+    }
+
+    const controller = createLabAvatarController({
+      root,
+      canvas,
+      toggle: null,
+      expression: 'smile',
+      framing: 'home',
+      getPointerAnchor: () => avatarFrame.getBoundingClientRect(),
+      onReady: syncControls,
+      onStateChange: () => {
+        // The controller emits its initial state before the factory returns.
+        queueMicrotask(syncControls)
+      },
+    })
+
+    let voiceAnimId = 0
+    const finishVoiceReveal: Array<() => void> = []
+    const flushVoiceReveal = () => {
+      if (voiceAnimId) {
+        cancelAnimationFrame(voiceAnimId)
+        voiceAnimId = 0
+      }
+      while (finishVoiceReveal.length) finishVoiceReveal.pop()?.()
+    }
+
+    const writeVoice = (event: VoiceEvent, syncLip = true) => {
+      flushVoiceReveal()
+      const cue = picker.pick(event, {
+        scene: document.documentElement.dataset.scene === 'night' ? 'night' : 'day',
+        chibiActive: window.__asynctPet?.getState().active ?? false,
+      })
+      const line = document.createElement('p')
+      line.className = 'term-line kind-voice'
+      line.dataset.guideEvent = event
+      line.dataset.guideCategory = cue.category
+      const speaker = document.createElement('strong')
+      speaker.textContent = 'asynct'
+      const body = document.createElement('span')
+      line.append(speaker, body)
+      logEl.append(line)
+
+      const charMs = 34
+      if (reducedMotion.matches || !syncLip) {
+        body.textContent = cue.text
+        scrollLogBottom()
+        return { cue, durationMs: 0 }
+      }
+
+      const timeline = buildLipSyncTimeline(cue.text, charMs)
+      if (controller.isRunning()) {
+        controller.speak(cue.text, charMs)
+      }
+
+      const chars = Array.from(cue.text)
+      const startAt = performance.now()
+      let shown = 0
+      body.textContent = ''
+      finishVoiceReveal.push(() => {
+        body.textContent = cue.text
+      })
+
+      const tickVoice = (now: number) => {
+        const elapsed = now - startAt
+        while (
+          shown < timeline.cues.length &&
+          elapsed >= timeline.cues[shown]!.startMs
+        ) {
+          shown += 1
+        }
+        if (shown > 0) {
+          body.textContent = chars.slice(0, shown).join('')
+          scrollLogBottom()
+        }
+        if (shown < chars.length) {
+          voiceAnimId = requestAnimationFrame(tickVoice)
+        } else {
+          voiceAnimId = 0
+          finishVoiceReveal.length = 0
+          body.textContent = cue.text
+          scrollLogBottom()
+        }
+      }
+      voiceAnimId = requestAnimationFrame(tickVoice)
+      scrollLogBottom()
+      return { cue, durationMs: timeline.totalMs }
+    }
+
+    let neutralTimer: number | undefined
+    const returnToNeutral = () => {
+      window.clearTimeout(neutralTimer)
+      neutralTimer = undefined
+      controller.setExpression('neutral')
+      updateReadout('READY', 'neutral')
+    }
+
+    const reactToTap = (event: 'tap' | 'poke' | 'poke_more') => {
+      const { cue, durationMs } = writeVoice(event, true)
+      controller.setExpression(cue.expression)
+      if (controller.isRunning() && cue.gesture) {
+        controller.triggerGesture(cue.gesture)
+      }
+      updateReadout(cue.expression.toUpperCase(), cue.expression)
+      window.clearTimeout(neutralTimer)
+      neutralTimer = window.setTimeout(
+        returnToNeutral,
+        Math.max(3000, durationMs + 600),
+      )
+    }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let typingTimer: number | undefined
+    let pendingTypedCmd: string | null = null
+
+    const cancelTyping = () => {
+      if (typingTimer !== undefined) {
+        window.clearTimeout(typingTimer)
+        typingTimer = undefined
+      }
+      pendingTypedCmd = null
+      delete form.dataset.typing
+    }
+
+    const syncFormState = () => {
+      const value = (pendingTypedCmd ?? input.value).trim()
+      form.dataset.hasInput =
+        input.value.trim().length > 0 || pendingTypedCmd !== null
+          ? 'true'
+          : 'false'
+      for (const chip of chips) {
+        chip.dataset.staged =
+          chip.dataset.termChip === value ? 'true' : 'false'
+      }
+    }
+
+    const typeAndRunCommand = (cmd: string) => {
+      cancelTyping()
+      tapCount = 0
+
+      if (reducedMotion.matches) {
+        input.value = ''
+        syncFormState()
+        runCommand(cmd)
+        return
+      }
+
+      pendingTypedCmd = cmd
+      form.dataset.typing = 'typing'
+      input.value = ''
+      syncFormState()
+      if (hintEl) {
+        hintEl.textContent = `Typing "${cmd}"…`
+      }
+
+      const perCharMs = Math.max(
+        22,
+        Math.min(42, Math.round(340 / Math.max(cmd.length, 4))),
+      )
+      let index = 0
+
+      const step = () => {
+        if (pendingTypedCmd !== cmd) return
+        index += 1
+        input.value = cmd.slice(0, index)
+        syncFormState()
+        if (index < cmd.length) {
+          typingTimer = window.setTimeout(step, perCharMs)
+          return
+        }
+        form.dataset.typing = 'enter'
+        if (hintEl) {
+          hintEl.textContent = `Running "${cmd}" ↵`
+        }
+        typingTimer = window.setTimeout(() => {
+          if (pendingTypedCmd !== cmd) return
+          cancelTyping()
+          input.value = ''
+          syncFormState()
+          runCommand(cmd)
+        }, 130)
+      }
+
+      step()
+    }
+
+    const appendLine = (
+      line: TerminalOutputLine | { kind: 'cmd'; text: string },
+    ) => {
+      const p = document.createElement('p')
+      p.className = `term-line kind-${line.kind}`
+      if ('href' in line && line.href) {
+        const a = document.createElement('a')
+        a.className = line.external ? 'term-link external-link' : 'term-link'
+        a.href = line.href
+        a.textContent = line.text
+        if (line.external) {
+          a.target = '_blank'
+          a.rel = 'noopener noreferrer'
+        }
+        p.appendChild(a)
+      } else if ('stageCmd' in line && line.stageCmd) {
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = 'term-inline-cmd'
+        btn.dataset.termStage = line.stageCmd
+        btn.textContent = line.text
+        btn.title = `Run "${line.stageCmd}"`
+        p.appendChild(btn)
+      } else {
+        p.textContent = line.text
+      }
+      logEl.appendChild(p)
+    }
+
+    const scrollLogBottom = () => {
+      logEl.scrollTop = logEl.scrollHeight
+    }
+
+    const runCommand = (raw: string) => {
+      tapCount = 0
+      const trimmed = raw.trim()
+
+      if (!trimmed) {
+        if (hintEl) {
+          hintEl.textContent = 'Type a command or tap a chip below.'
+        }
+        return
+      }
+
+      session.history.push(trimmed)
+      historyCursor = session.history.length
+
+      appendLine({ kind: 'cmd', text: `asynct@tokyo:~$ ${trimmed}` })
+
+      const pet = window.__asynctPet
+      const res = executeTerminalCommand(trimmed, data, session, pet?.getState().active)
+
+      if (res.clear) {
+        logEl.textContent = ''
+      }
+      if (res.theme) {
+        applyThemeMode(res.theme)
+      }
+      for (const line of res.lines) {
+        appendLine(line)
+      }
+
+      const guideEvent: TerminalGuideEvent = res.guideEvent ?? 'run_help'
+      // Chat uses the voice timeline. Only portrait taps change expression and gesture.
+      if (guideEvent === 'tap') writeVoice('tap')
+      // Resident Pet: ONLY summon on `pet summon` and dismiss on `pet bye`.
+      if (pet && res.petEffect) {
+        const fx = res.petEffect
+        if (fx.action === 'summon') {
+          pet.summon(fx.bubble ? { bubble: fx.bubble } : undefined)
+        } else if (fx.action === 'dismiss') {
+          pet.dismiss()
+        } else if (guideEvent === 'run_pet_asynct' && pet.getState().active) {
+          if (fx.action === 'motion' && fx.motion) {
+            pet.playMotion(fx.motion, {
+              durationMs: fx.durationMs ?? 2200,
+              bubble: fx.bubble,
+            })
+          } else if (fx.action === 'reaction' && fx.reaction) {
+            pet.playReaction(fx.reaction, {
+              durationMs: fx.durationMs ?? 2200,
+              bubble: fx.bubble,
+            })
+          }
+        }
+      }
+
+      if (hintEl) {
+        hintEl.textContent = DEFAULT_HINT
+      }
+      scrollLogBottom()
+    }
+
+    syncControls()
+    syncFormState()
+
+    const submitCurrent = () => {
+      const value = pendingTypedCmd ?? input.value
+      cancelTyping()
+      input.value = ''
+      syncFormState()
+      runCommand(value)
+    }
+
+    form.addEventListener('submit', (e: SubmitEvent) => {
+      e.preventDefault()
+      submitCurrent()
+    })
+
+    input.addEventListener('input', () => {
+      if (pendingTypedCmd !== null) cancelTyping()
+      syncFormState()
+    })
+
+    input.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault()
+        submitCurrent()
+        return
+      }
+
+      if (e.key === 'ArrowUp') {
+        if (session.history.length === 0) return
+        e.preventDefault()
+        cancelTyping()
+        historyCursor = Math.max(0, historyCursor - 1)
+        input.value = session.history[historyCursor] ?? ''
+        syncFormState()
+      } else if (e.key === 'ArrowDown') {
+        if (session.history.length === 0) return
+        e.preventDefault()
+        cancelTyping()
+        historyCursor = Math.min(session.history.length, historyCursor + 1)
+        input.value =
+          historyCursor < session.history.length
+            ? (session.history[historyCursor] ?? '')
+            : ''
+        syncFormState()
+      } else if (e.key === 'Tab') {
+        e.preventDefault()
+        cancelTyping()
+        const { completed, suggestions } = completeTerminalInput(
+          input.value,
+          data,
+        )
+        input.value = completed
+        syncFormState()
+        if (hintEl) {
+          hintEl.textContent =
+            suggestions.length > 1
+              ? `Matches: ${suggestions.join(' · ')}`
+              : suggestions.length === 1
+                ? `Completed "${completed}" — press Enter or Run.`
+                : 'No matching command. Try `help`.'
+        }
+      } else if (e.key.toLowerCase() === 'l' && e.ctrlKey) {
+        e.preventDefault()
+        typeAndRunCommand('clear')
+      }
+    })
+
+    // Chips: animate typing into the prompt, then auto-press Enter
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        const cmd = chip.dataset.termChip
+        if (!cmd) return
+        typeAndRunCommand(cmd)
+      })
+    }
+
+    // In-log project/command shortcuts: animate typing and auto-run
+    logEl.addEventListener('click', (e: MouseEvent) => {
+      const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+        '[data-term-stage]',
+      )
+      const cmd = target?.dataset.termStage
+      if (!cmd) return
+      typeAndRunCommand(cmd)
+    })
+
+    // Avatar tap / rapid poke: live guide reaction ONLY (never auto-run)
+    const onAvatarTap = () => {
+      const now = performance.now()
+      if (now - lastTapAt > TAP_STREAK_WINDOW_MS) {
+        tapCount = 0
+      }
+      lastTapAt = now
+      tapCount += 1
+
+      const event: TerminalGuideEvent =
+        tapCount === 1 ? 'tap' : tapCount <= 3 ? 'poke' : 'poke_more'
+      reactToTap(event)
+    }
+
+    avatarStage.addEventListener('click', onAvatarTap)
+    avatarStage.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return
+      e.preventDefault()
+      if (!e.repeat) onAvatarTap()
+    })
+
+    toggle?.addEventListener('click', () => {
+      if (!controller.isFailed()) {
+        controller.setDesiredRunning(controller.getState() !== 'running', true)
+      }
+      syncControls()
+    })
+
+    // One greeting per quiet spell. Returning to a tab only resumes a pending one.
+    const IDLE_DELAY_MS = 20_000
+    let idleTimer: number | undefined
+    let idlePending = true
+    let composing = false
+    let readingHistory = false
+    const scheduleIdle = () => {
+      window.clearTimeout(idleTimer)
+      if (!idlePending || document.hidden || composing || readingHistory) return
+      idleTimer = window.setTimeout(() => {
+        if (
+          document.hidden || composing || readingHistory || input.value ||
+          pendingTypedCmd !== null || logEl.hasAttribute('data-intro') ||
+          voiceAnimId || controller.getState() === 'paused' && !reducedMotion.matches
+        ) return
+        idlePending = false
+        writeVoice('idle')
+      }, IDLE_DELAY_MS)
+    }
+    const markActivity = () => {
+      idlePending = true
+      scheduleIdle()
+    }
+    for (const event of ['keydown', 'input', 'click', 'submit']) {
+      root.addEventListener(event, markActivity, true)
+    }
+    input.addEventListener('compositionstart', () => {
+      composing = true
+      markActivity()
+    })
+    input.addEventListener('compositionend', () => {
+      composing = false
+      markActivity()
+    })
+    logEl.addEventListener('scroll', () => {
+      const aboveBottom = logEl.scrollHeight - logEl.clientHeight - logEl.scrollTop > 3
+      if (readingHistory === aboveBottom) return
+      readingHistory = aboveBottom
+      scheduleIdle()
+    })
+    document.addEventListener('visibilitychange', scheduleIdle)
+    window.addEventListener('pageshow', scheduleIdle)
+    scheduleIdle()
+
+    window.addEventListener('pagehide', (e: PageTransitionEvent) => {
+      window.clearTimeout(idleTimer)
+      cancelTyping()
+      flushVoiceReveal()
+      controller.stopSpeaking()
+      if (neutralTimer !== undefined) returnToNeutral()
+      if (!e.persisted) {
+        sceneGuard.disconnect()
+      }
+    })
+  }
+</script>

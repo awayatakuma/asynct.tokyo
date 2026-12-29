@@ -1,0 +1,904 @@
+---
+import AvatarSwitch from '../AvatarSwitch.astro'
+import Desktop from '../../layouts/Desktop.astro'
+import {
+  PET_ANIMATED_MOTIONS,
+  PET_MOTIONS,
+  PET_REACTION_LABELS,
+  PET_REACTION_LIST,
+} from '../../lib/pet/pet-sprites'
+
+const LOOK_PRESETS: ReadonlyArray<{ dir: number; arrow: string; label: string }> = [
+  { dir: 14, arrow: '↖', label: '14' },
+  { dir: 0, arrow: '↑', label: '0' },
+  { dir: 2, arrow: '↗', label: '2' },
+  { dir: 12, arrow: '←', label: '12' },
+  { dir: 4, arrow: '→', label: '4' },
+  { dir: 10, arrow: '↙', label: '10' },
+  { dir: 8, arrow: '↓', label: '8' },
+  { dir: 6, arrow: '↘', label: '6' },
+]
+---
+
+<Desktop
+  title="avatar.exe · Chibi"
+  icon="paw"
+  current="Avatar"
+  pageClass="page-lab-b"
+  description="Chibi sprite studio with 16-direction gaze, animated motions, and reactions."
+  robots="noindex,follow"
+>
+  <AvatarSwitch chibi />
+
+  <div class="pet-panel" data-pet-panel data-lab="false" data-pet-state="off">
+    <div class="preview-column">
+      <button class="chibi-stage" type="button" data-chibi-preview aria-label="Tap Chibi to jump, tap repeatedly to poke">
+        <span class="chibi-body"><span class="chibi-sprite" data-chibi-sprite></span></span>
+      </button>
+      <div class="preview-status">
+        <strong data-preview-label>idle</strong>
+        <button class="pet-btn" type="button" data-preview-pause>Pause</button>
+      </div>
+    </div>
+    <div class="preview-controls">
+    <!-- Motion & Look Grid -->
+    <div class="pet-decks">
+      <section class="pet-card" aria-label="Sprite sheet motions">
+        <div class="pet-card-head">
+          <h3>Sprite Motions</h3>
+          <span class="pet-card-meta">9 WebP sheets · 160×200</span>
+        </div>
+        <div class="pet-grid-motions">
+          {PET_ANIMATED_MOTIONS.map((key) => {
+            const spec = PET_MOTIONS[key]
+            return (
+              <button
+                type="button"
+                class="pet-chip-btn"
+                data-pet-motion-btn={key}
+                aria-pressed="false"
+              >
+                <span class="pet-chip-name">{spec.label}</span>
+                <code class="pet-chip-meta">{spec.note}</code>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
+      <section class="pet-card" aria-label="16-direction cursor look test">
+        <div class="pet-card-head">
+          <h3>16-Dir Look</h3>
+          <span class="pet-card-meta" data-pet-look-label>0 = ↑ · 4 = → · 8 = ↓ · 12 = ←</span>
+        </div>
+        <div class="pet-look-pad">
+          <div class="pet-compass" role="group" aria-label="Compass directions">
+            {LOOK_PRESETS.slice(0, 4).map((p) => (
+              <button
+                type="button"
+                class="pet-dir-btn"
+                data-pet-look-btn={String(p.dir)}
+                title={`Direction ${p.dir}`}
+              >
+                <span>{p.arrow}</span>
+                <small>{p.label}</small>
+              </button>
+            ))}
+            <div class="pet-compass-center" aria-hidden="true">
+              <span data-pet-look-readout>00</span>
+            </div>
+            {LOOK_PRESETS.slice(4).map((p) => (
+              <button
+                type="button"
+                class="pet-dir-btn"
+                data-pet-look-btn={String(p.dir)}
+                title={`Direction ${p.dir}`}
+              >
+                <span>{p.arrow}</span>
+                <small>{p.label}</small>
+              </button>
+            ))}
+          </div>
+          <label class="pet-slider-wrap">
+            <span>Dir 0–15</span>
+            <input
+              type="range"
+              min="0"
+              max="15"
+              step="1"
+              value="0"
+              data-pet-look-slider
+            />
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <!-- 12 Reactions Deck -->
+    <section class="pet-card" aria-label="12 static reactions">
+      <div class="pet-card-head">
+        <h3>Reactions Sheet</h3>
+        <span class="pet-card-meta">/pet/reactions.webp · 12 frames</span>
+      </div>
+      <div class="pet-grid-reactions">
+        {PET_REACTION_LIST.map((name, idx) => (
+          <button
+            type="button"
+            class="pet-chip-btn pet-react-btn"
+            data-pet-reaction-btn={name}
+            aria-pressed="false"
+          >
+            <code class="pet-chip-idx">{String(idx).padStart(2, '0')}</code>
+            <span class="pet-chip-name">{PET_REACTION_LABELS[name]}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    </div>
+  </div>
+</Desktop>
+
+<style>
+  :global(.page-lab-b .window) {
+    width: min(76vw, 1020px);
+  }
+
+  .pet-panel {
+    border: var(--line);
+    border-top: none;
+    border-radius: 0 0 5px 5px;
+    background: var(--paper);
+    padding: clamp(0.75rem, 1.6vw, 1.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.78rem;
+  }
+
+  :global(html[data-scene='night']) .pet-panel {
+    background: #f3ecfc;
+  }
+
+  .pet-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr);
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+
+  .pet-hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    min-width: 0;
+  }
+
+  .pet-kicker {
+    display: inline-block;
+    width: fit-content;
+    padding: 0.14rem 0.5rem;
+    border: 1.5px solid #b59fe3;
+    border-radius: 4px;
+    background: #f4ebff;
+    font: 600 0.7rem/1.2 'IBM Plex Mono', monospace;
+    color: #54418a;
+    letter-spacing: 0.04em;
+  }
+
+  .pet-title {
+    margin: 0;
+    font: 700 clamp(1.38rem, 2.3vw, 1.95rem)/1.08 var(--pixel);
+  }
+
+  .pet-sub {
+    margin: 0;
+    font: 600 clamp(12px, 0.88vw, 14px)/1.42 'IBM Plex Mono', monospace;
+    color: #4f3d85;
+  }
+
+  .pet-status-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.45rem;
+    padding: 0.62rem 0.72rem;
+    border: var(--line);
+    border-radius: 8px;
+    background: linear-gradient(180deg, #ffffff 0%, #f4ebff 100%);
+    box-shadow: inset 1.5px 1.5px #ffffff;
+    min-width: 0;
+  }
+
+  .pet-status-row {
+    display: flex;
+    align-items: center;
+    gap: 0.42rem;
+    flex-wrap: wrap;
+  }
+
+  .pet-led {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    background: #c7bce6;
+    flex: none;
+  }
+
+  .pet-panel[data-pet-state='active'] .pet-led {
+    background: #44e6b4;
+    box-shadow: 0 0 8px rgba(68, 230, 180, 0.75);
+  }
+
+  .pet-panel[data-pet-state='paused'] .pet-led {
+    background: #ffca55;
+  }
+
+  .pet-status-badge {
+    font: 700 0.86rem/1 'IBM Plex Mono', monospace;
+    letter-spacing: 0.04em;
+  }
+
+  .pet-status-chip {
+    margin-left: auto;
+    padding: 0.14rem 0.42rem;
+    border: 1px solid #b8a3e6;
+    border-radius: 4px;
+    background: #ffffff;
+    font: 600 0.72rem/1.1 'IBM Plex Mono', monospace;
+    color: #4c3b82;
+  }
+
+  .pet-telemetry {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .pet-telemetry div {
+    padding: 0.24rem 0.34rem;
+    border: 1px solid #d2c2f2;
+    border-radius: 5px;
+    background: #ffffff;
+    min-width: 0;
+  }
+
+  .pet-telemetry dt {
+    font: 600 0.64rem/1.1 'IBM Plex Mono', monospace;
+    color: #7462a8;
+    text-transform: uppercase;
+  }
+
+  .pet-telemetry dd {
+    margin: 0.12rem 0 0;
+    font: 700 0.76rem/1.15 'IBM Plex Mono', monospace;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pet-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.52rem 0.62rem;
+    border: var(--line);
+    border-radius: 8px;
+    background: linear-gradient(95deg, #f8efff 0%, #ede3fb 100%);
+  }
+
+  .pet-move-group {
+    margin-left: auto;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .pet-btn {
+    min-height: 34px;
+    padding: 0.28rem 0.66rem;
+    border: var(--line);
+    border-radius: 7px;
+    background: linear-gradient(180deg, #ffffff 0%, #ebe1fc 100%);
+    box-shadow:
+      inset 1.5px 1.5px #ffffff,
+      inset -1.5px -1.5px #b9a6e6,
+      1px 2px var(--ink);
+    font: 600 0.8rem/1.1 'IBM Plex Mono', monospace;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .pet-btn-sm {
+    min-height: 30px;
+    padding: 0.2rem 0.48rem;
+    font-size: 0.74rem;
+  }
+
+  .pet-btn-primary {
+    background: linear-gradient(180deg, #b8fff0 0%, #76f2d8 100%);
+    box-shadow:
+      inset 1.5px 1.5px #ebfffb,
+      inset -1.5px -1.5px #4cc4aa,
+      1px 2px var(--ink);
+  }
+
+  .pet-btn-primary[aria-pressed='true'] {
+    background: linear-gradient(180deg, #ffc3e7 0%, #f79ad5 100%);
+    box-shadow:
+      inset 1.5px 1.5px #ffeaf7,
+      inset -1.5px -1.5px #d96db3,
+      1px 2px var(--ink);
+  }
+
+  .pet-btn:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+  }
+
+  @media (hover: hover) {
+    .pet-btn:not(:disabled):hover,
+    .pet-chip-btn:hover,
+    .pet-dir-btn:hover {
+      background: var(--pink);
+      border-color: var(--ink);
+    }
+  }
+
+  .pet-decks {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.95fr);
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+
+  .pet-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.52rem;
+    padding: 0.68rem 0.75rem;
+    border: var(--line);
+    border-radius: 8px;
+    background: linear-gradient(180deg, #ffffff 0%, #f9f3ff 100%);
+    box-shadow: inset 1.5px 1.5px #ffffff;
+    min-width: 0;
+  }
+
+  .pet-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.3rem 0.5rem;
+  }
+
+  .pet-card-head h3 {
+    margin: 0;
+    font: 700 1.02rem/1.1 var(--pixel);
+  }
+
+  .pet-card-meta {
+    font: 600 0.72rem/1.2 'IBM Plex Mono', monospace;
+    color: #5e4b96;
+  }
+
+  .pet-grid-motions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .pet-grid-reactions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.38rem;
+  }
+
+  .pet-chip-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.14rem;
+    min-height: 44px;
+    padding: 0.32rem 0.48rem;
+    border: 1.5px solid #8a78c4;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #fcf9ff 0%, #efe6fc 100%);
+    box-shadow: inset 1px 1px #ffffff;
+    color: var(--ink);
+    font: 600 0.78rem/1.15 'IBM Plex Mono', monospace;
+    cursor: pointer;
+    text-align: left;
+    min-width: 0;
+  }
+
+  .pet-react-btn {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.36rem;
+    min-height: 36px;
+  }
+
+  .pet-chip-btn[aria-pressed='true'],
+  .pet-dir-btn[aria-pressed='true'] {
+    background: linear-gradient(180deg, #ffc3e7 0%, #f79ad5 100%);
+    border-color: var(--ink);
+    box-shadow:
+      inset 1.5px 1.5px #ffeaf7,
+      1px 2px var(--ink);
+  }
+
+  .pet-chip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  .pet-chip-meta,
+  .pet-chip-idx {
+    font: 600 0.68rem/1 'IBM Plex Mono', monospace;
+    color: #5b4890;
+  }
+
+  .pet-look-pad {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: auto;
+  }
+
+  .pet-compass {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.32rem;
+  }
+
+  .pet-dir-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0.2rem;
+    border: 1.5px solid #8a78c4;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #fcf9ff 0%, #efe6fc 100%);
+    color: var(--ink);
+    font: 700 0.88rem/1 'IBM Plex Mono', monospace;
+    cursor: pointer;
+  }
+
+  .pet-dir-btn small {
+    font-size: 0.64rem;
+    font-weight: 600;
+    color: #5b4890;
+    margin-top: 2px;
+  }
+
+  .pet-compass-center {
+    display: grid;
+    place-items: center;
+    border: 1.5px dashed #a993df;
+    border-radius: 6px;
+    background: #f5edff;
+    font: 700 0.92rem/1 'IBM Plex Mono', monospace;
+    color: #4f3d85;
+  }
+
+  .pet-slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font: 600 0.74rem/1 'IBM Plex Mono', monospace;
+    color: #4f3d85;
+  }
+
+  .pet-slider-wrap input {
+    flex: 1;
+    min-width: 0;
+    accent-color: #d95fb7;
+  }
+
+  .pet-panel-foot {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+    padding: 0.5rem 0 0;
+    border: none;
+    border-top: 2px dashed #c8b6ec;
+    background: none;
+    font: 600 0.74rem/1.35 'IBM Plex Mono', monospace;
+    color: #56458a;
+  }
+
+  .pet-panel-foot a {
+    text-decoration: underline;
+    text-decoration-color: #ed51af;
+    text-underline-offset: 2px;
+  }
+
+  @media (min-width: 761px) and (max-width: 1080px) {
+    :global(.page-lab-b main) {
+      padding-left: clamp(120px, 16vw, 154px);
+      padding-right: clamp(16px, 3vw, 32px);
+    }
+    :global(.page-lab-b .window) {
+      width: min(100%, 780px);
+    }
+    .pet-hero,
+    .pet-decks {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 760px) {
+    :global(.page-lab-b main) { padding-top: calc(var(--header-h) + 12px); }
+    :global(.page-lab-b .window) {
+      width: min(94vw, 520px);
+    }
+    .pet-panel {
+      padding: 0.65rem;
+      gap: 0.62rem;
+    }
+    .pet-hero,
+    .pet-decks {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pet-move-group {
+      margin-left: 0;
+      width: 100%;
+    }
+    .pet-grid-motions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pet-grid-reactions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pet-btn {
+      font-size: 0.76rem;
+      padding: 0.24rem 0.52rem;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .pet-telemetry {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pet-grid-motions,
+    .pet-grid-reactions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.3rem;
+    }
+    .pet-chip-btn {
+      padding: 0.26rem 0.38rem;
+      font-size: 0.72rem;
+    }
+  }
+  .chibi-stage {
+    --chibi-w: 160px;
+    --chibi-h: 200px;
+    position: relative;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding-bottom: 10px;
+    background: radial-gradient(
+      circle at 50% 42%,
+      #453498 0%,
+      #231b56 64%,
+      #141036 100%
+    );
+    cursor: pointer;
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+    width: 100%;
+    height: clamp(220px, 34vh, 360px);
+    overflow: hidden;
+  }
+
+  .chibi-stage[hidden] {
+    display: none;
+  }
+
+  .chibi-sprite {
+    width: var(--chibi-w);
+    height: var(--chibi-h);
+    background-repeat: no-repeat;
+    background-size: calc(var(--chibi-frames, 1) * var(--chibi-w)) var(--chibi-h);
+    background-position: calc(var(--chibi-frame, 0) * var(--chibi-w) * -1) 0px;
+    filter: drop-shadow(0 5px 7px rgba(12, 8, 36, 0.55));
+    will-change: background-position, transform;
+  }
+
+  .chibi-stage[data-chibi-animating='true']:not([data-chibi-paused='true'])
+    .chibi-sprite {
+    animation: chibi-loop var(--chibi-dur, 0.75s)
+      steps(var(--chibi-frames, 6), end) infinite;
+  }
+
+  @keyframes chibi-loop {
+    from {
+      background-position-x: 0px;
+    }
+    to {
+      background-position-x: calc(var(--chibi-frames, 6) * var(--chibi-w) * -1);
+    }
+  }
+
+  .chibi-body {
+    display: grid;
+    place-items: center;
+    transform-origin: 50% 88%;
+  }
+
+  .chibi-stage[data-chibi-effect='hop'] .chibi-body {
+    animation: chibi-hop 440ms cubic-bezier(0.28, 0.84, 0.42, 1);
+  }
+
+  @keyframes chibi-hop {
+    0% {
+      transform: translateY(0) scaleY(0.95);
+    }
+    40% {
+      transform: translateY(-14px) scaleY(1.04);
+    }
+    100% {
+      transform: translateY(0) scaleY(1);
+    }
+  }
+
+  .chibi-stage[data-chibi-effect='shake'] .chibi-body {
+    animation: chibi-shake 360ms ease-in-out;
+  }
+
+  @keyframes chibi-shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-5px) rotate(-2deg);
+    }
+    60% {
+      transform: translateX(5px) rotate(2deg);
+    }
+  }
+
+  /* Mode switch button (bottom-left of avatar frame) */
+
+  .pet-panel { display: grid; grid-template-columns: minmax(190px, 26%) minmax(0, 1fr); align-items: start; }
+  .preview-column { position: sticky; top: calc(var(--header-h) + 8px); z-index: 2; background: var(--paper); }
+  .preview-status { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 6px 0; font: 600 .8rem 'IBM Plex Mono', monospace; }
+  .preview-controls { display: grid; min-width: 0; gap: .65rem; }
+  .pet-panel-foot { grid-column: 1/-1; }
+  .pet-panel[data-lab="true"] .pet-hero { grid-template-columns: 1fr; }
+  .pet-grid-motions, .pet-grid-reactions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 1150px) {
+    .pet-decks { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .pet-panel { grid-template-columns: minmax(0, 1fr); }
+    .preview-column { top: var(--header-h); }
+    .chibi-stage { height: 152px; --chibi-w: 108px; --chibi-h: 135px; padding-bottom: 0; }
+    .pet-grid-motions, .pet-grid-reactions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chibi-stage[data-chibi-effect] .chibi-body { animation: none; }
+  }
+</style>
+
+<script>
+  import { createStudioChibiController } from '../../lib/lab/studio-chibi'
+  import {
+    PET_EVENT_NAME,
+    type PetControllerAPI,
+    type PetSnapshot,
+  } from '../../lib/pet/pet-controller'
+  import type { PetMotionName, PetReactionName } from '../../lib/pet/pet-sprites'
+
+  const panel = document.querySelector<HTMLElement>('[data-pet-panel]')
+  const statusBadge = document.querySelector<HTMLElement>('[data-pet-status-badge]')
+  const sceneChip = document.querySelector<HTMLElement>('[data-pet-scene-chip]')
+  const readoutMotion = document.querySelector<HTMLElement>('[data-pet-readout-motion]')
+  const readoutPos = document.querySelector<HTMLElement>('[data-pet-readout-pos]')
+  const readoutPlay = document.querySelector<HTMLElement>('[data-pet-readout-play]')
+
+  const jumpBtn = document.querySelector<HTMLButtonElement>('[data-pet-panel-jump]')
+  const angryBtn = document.querySelector<HTMLButtonElement>('[data-pet-panel-angry]')
+  const moveBtns = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-pet-panel-move]'),
+  )
+  const motionBtns = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-pet-motion-btn]'),
+  )
+  const reactionBtns = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-pet-reaction-btn]'),
+  )
+  const lookBtns = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-pet-look-btn]'),
+  )
+  const lookSlider = document.querySelector<HTMLInputElement>('[data-pet-look-slider]')
+  const lookReadout = document.querySelector<HTMLElement>('[data-pet-look-readout]')
+
+  const stage = document.querySelector<HTMLButtonElement>('[data-chibi-preview]')
+  const sprite = document.querySelector<HTMLElement>('[data-chibi-sprite]')
+  const label = document.querySelector<HTMLElement>('[data-preview-label]')
+  const pause = document.querySelector<HTMLButtonElement>('[data-preview-pause]')
+  if (panel && stage && sprite && label && pause) {
+    const lab = panel.dataset.lab === 'true'
+    const getPet = (): PetControllerAPI | undefined => lab ? window.__asynctPet : undefined
+    const preview = createStudioChibiController({
+      stage, sprite, getAnchor: () => stage.getBoundingClientRect(),
+      onStateChange: state => {
+        label.textContent = state.label
+        pause.textContent = state.paused ? 'Play' : 'Pause'
+        for (const btn of [...motionBtns, ...reactionBtns]) {
+          btn.setAttribute('aria-pressed', String((btn.dataset.petMotionBtn ?? btn.dataset.petReactionBtn) === state.label))
+        }
+      },
+    })
+    preview.setActive(true)
+    let lastTap = -Infinity
+    let taps = 0
+    stage.addEventListener('click', () => {
+      const now = performance.now()
+      taps = now - lastTap < 800 ? taps + 1 : 1
+      lastTap = now
+      if (taps >= 4) preview.playReaction('angry')
+      else preview.playMotion('jumping', 750)
+    })
+    pause.addEventListener('click', () => preview.togglePause())
+    window.addEventListener('pagehide', e => { if (!e.persisted) preview.destroy() })
+
+
+    const renderSnapshot = (snap: PetSnapshot) => {
+      const stateKey = !snap.active ? 'off' : snap.paused ? 'paused' : 'active'
+      panel.dataset.petState = stateKey
+
+      if (statusBadge) {
+        statusBadge.textContent = !snap.active
+          ? 'OFF'
+          : snap.paused
+            ? 'PAUSED'
+            : 'ACTIVE'
+      }
+      if (sceneChip) {
+        sceneChip.textContent =
+          snap.scene === 'night' ? 'Night · Calm' : 'Day · Lively'
+      }
+      if (readoutMotion) {
+        if (!snap.active) {
+          readoutMotion.textContent = '—'
+        } else if (snap.motion === 'reaction' && snap.reaction) {
+          readoutMotion.textContent = `react:${snap.reaction}`
+        } else if (snap.motion === 'look' && snap.lookDir !== null) {
+          readoutMotion.textContent = `look:${snap.lookDir}`
+        } else {
+          readoutMotion.textContent = snap.motion
+        }
+      }
+      if (readoutPos) {
+        readoutPos.textContent = `${Math.round(snap.xRatio * 100)}%`
+      }
+      if (readoutPlay) {
+        readoutPlay.textContent = !snap.active
+          ? 'Standby'
+          : snap.paused
+            ? snap.reducedMotion
+              ? 'Paused (RM)'
+              : 'Paused'
+            : 'Running'
+      }
+
+      for (const control of moveBtns) {
+        control.disabled = !snap.active
+      }
+      if (snap.lookDir !== null) {
+        if (lookSlider) lookSlider.value = String(snap.lookDir)
+        if (lookReadout) lookReadout.textContent = String(snap.lookDir).padStart(2, '0')
+      }
+    }
+
+    const syncNow = () => {
+      const pet = getPet()
+      if (pet) {
+        renderSnapshot(pet.getState())
+      } else {
+        const scene =
+          document.documentElement.dataset.scene === 'night' ? 'night' : 'day'
+        if (sceneChip) {
+          sceneChip.textContent =
+            scene === 'night' ? 'Night · Calm' : 'Day · Lively'
+        }
+      }
+    }
+
+    if (lab) window.addEventListener(PET_EVENT_NAME, (e: Event) => {
+      const custom = e as CustomEvent<PetSnapshot>
+      if (custom.detail) renderSnapshot(custom.detail)
+    })
+
+    window.addEventListener('asynctos:pet-ready', () => {
+      syncNow()
+    })
+
+    window.addEventListener('pageshow', syncNow)
+    syncNow()
+
+    jumpBtn?.addEventListener('click', () => {
+      preview.playMotion('jumping', 750)
+      const pet = getPet()
+      if (!pet) return
+      pet.playMotion('jumping', { durationMs: 560, bubble: 'Boing! ♪' })
+    })
+
+    angryBtn?.addEventListener('click', () => {
+      preview.playReaction('angry')
+      const pet = getPet()
+      if (!pet) return
+      pet.triggerAngry('Hey! Lab B poke test! 💢')
+    })
+
+    for (const btn of moveBtns) {
+      btn.addEventListener('click', () => {
+        const ratio = Number(btn.dataset.petPanelMove)
+        if (!Number.isFinite(ratio)) return
+        getPet()?.moveToRatio(ratio, { run: true })
+      })
+    }
+
+    for (const btn of motionBtns) {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.petMotionBtn as PetMotionName | undefined
+        if (!key) return
+        preview.playMotion(key)
+        const pet = getPet()
+        if (!pet) return
+        if (key === 'jumping') {
+          pet.playMotion('jumping', { durationMs: 650, bubble: 'Jump! ★' })
+        } else {
+          pet.playMotion(key, { hold: key !== 'idle', durationMs: key === 'idle' ? undefined : 3200 })
+        }
+      })
+    }
+
+    for (const btn of reactionBtns) {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.petReactionBtn as PetReactionName | undefined
+        if (!key) return
+        preview.playReaction(key)
+        getPet()?.playReaction(key, { hold: true, bubble: `reaction: ${key}` })
+      })
+    }
+
+    const applyLook = (dir: number) => {
+      const clamped = ((Math.round(dir) % 16) + 16) % 16
+      if (lookSlider) lookSlider.value = String(clamped)
+      if (lookReadout) lookReadout.textContent = String(clamped).padStart(2, '0')
+      preview.look(clamped)
+      for (const btn of lookBtns) btn.setAttribute('aria-pressed', String(Number(btn.dataset.petLookBtn) === clamped))
+      getPet()?.playMotion('look', { lookDir: clamped, hold: true })
+    }
+
+    for (const btn of lookBtns) {
+      btn.addEventListener('click', () => {
+        const dir = Number(btn.dataset.petLookBtn)
+        if (Number.isFinite(dir)) applyLook(dir)
+      })
+    }
+
+    lookSlider?.addEventListener('input', () => {
+      const dir = Number(lookSlider.value)
+      if (Number.isFinite(dir)) applyLook(dir)
+    })
+  }
+</script>

@@ -1,0 +1,106 @@
+---
+import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri'
+import { careerHistory, educationHistory, certifications, externalLinks, contactAddress } from '../../about'
+
+interface Props { section: 'history' | 'skills' | 'links' | 'contact' }
+const { section } = Astro.props
+const views = {
+  history: {
+    fields: ['period', 'organization', 'role'],
+    clause: 'ORDER BY started_at DESC',
+    rows: [
+      ...careerHistory.map(c => [c.period, c.organization, c.role]),
+      ...educationHistory.map(e => [e.period, e.institution, e.degree]),
+    ],
+  },
+  skills: {
+    fields: ['achieved', 'credential'],
+    clause: 'ORDER BY achieved ASC NULLS LAST',
+    rows: certifications.map(c => [c.date ?? '—', c.name]),
+  },
+  contact: {
+    fields: ['email'],
+    clause: "WHERE handle = 'asynct'",
+    rows: [[contactAddress]],
+  },
+  links: {
+    fields: ['label', 'host'],
+    clause: 'ORDER BY position ASC',
+    rows: externalLinks.map(l => [l.label, l.host]),
+  },
+}
+const { fields, clause, rows } = views[section]
+const query = `SELECT ${fields.join(', ')} FROM profile.${section} ${clause};`
+const md = await createSatteriMarkdownProcessor({ shikiConfig: { theme: 'tokyo-night' } })
+const { code } = await md.render('```sql\n' + query + '\n```')
+---
+<div class="query-view" data-intro="pending" data-intro-target>
+  <div class="source">
+    <span class="prompt" aria-hidden="true">asynct=&gt;</span>
+    <div class="query-text" data-typed set:html={code} />
+  </div>
+  <table data-result data-view={section} aria-label={section + ' query result'}>
+    <thead>
+      <tr>{fields.map(field => <th scope="col">{field}</th>)}</tr>
+    </thead>
+    <tbody>
+      {rows.map((row, i) => (
+        <tr>
+
+          {row.map((value, j) => (
+            <td data-field={fields[j]}>
+              {section === 'links' && j === 0 ?
+                <a class="external-link" href={externalLinks[i]!.url}>{value}</a> : value}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <div class="result-bar" data-result>
+    <span>({rows.length} {rows.length === 1 ? 'row' : 'rows'})</span>
+    {section === 'contact' && <button type="button" class="contact-copy-btn" data-copy={contactAddress} aria-label="Copy email address">Copy</button>}
+  </div>
+</div>
+<style>
+  @media (min-width: 761px) and (max-height: 800px) {
+    :global(.page-about.page-query main) { padding-top: calc(var(--header-h) + 12px); }
+    .query-view + .query-view { margin-top: .65rem; }
+    .query-view .source { margin-bottom: .55em; }
+    .query-view :is(th, td) { padding-block: .24em; }
+  }
+  .query-view {
+    container-type: inline-size;
+    color: #d5d9e8;
+    font: 500 clamp(12px, 1.04vw, 15px)/1.5 'IBM Plex Mono', monospace;
+  }
+  .query-view + .query-view { margin-top: 1.2rem; }
+  .source { display: flex; gap: .8em; align-items: baseline; margin-bottom: .95em; }
+  .prompt { color: #9bcfc1; font-weight: 600; }
+  .query-text { min-width: 0; }
+  .query-text :global(pre) { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .query-text :global(code) { font: inherit; }
+  table { border-spacing: 0; font: inherit; width: 100%; }
+  th, td { padding: .38em .9em; text-align: left; vertical-align: top; }
+  th { color: #e4d3fa; border-bottom: 1px dashed #747990; font-weight: 600; }
+  tr > * + * { border-left: 1px solid #494e65; }
+  tr > :first-child { padding-left: 0; }
+  td { overflow-wrap: anywhere; }
+  td[data-field="period"], td[data-field="achieved"] { white-space: nowrap; color: #a9bfd8; }
+  td[data-field="organization"] { color: #f0e6d4; }
+  td[data-field="host"] { white-space: nowrap; }
+  a { color: #a1c7f4; text-underline-offset: 3px; }
+  .result-bar { display: flex; align-items: center; gap: 1em; margin-top: .5em; color: #a7abc2; }
+  .result-bar button { font: inherit; color: #bcd4f5; padding: .15em .65em; border: 1px solid #666d89; background: transparent; cursor: pointer; border-radius: 4px; }
+  .result-bar button:hover { background: #34384f; }
+  @container (max-width: 570px) {
+    .source { display: block; }
+    .prompt { display: block; margin-bottom: .25em; }
+    table[data-view="history"] thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    table[data-view="history"] :is(tbody,tr,td) { display: block; }
+    table[data-view="history"] tr { border-top: 1px dashed #53586e; padding-block: .5em; }
+    table[data-view="history"] td { padding: 0; border: 0; }
+    th, td { padding: .45em .55em; }
+    tr > :last-child { padding-right: 0; }
+  }
+</style>

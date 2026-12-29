@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 410" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0e1142"/><stop offset=".38" stop-color="#362473"/>
+      <stop offset=".72" stop-color="#8940b4"/><stop offset="1" stop-color="#ff88b5"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#ffc1e8" stop-opacity=".75"/><stop offset="1" stop-color="#ff75cd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="moon" x2="0" y2="1">
+      <stop stop-color="#fffbd9"/><stop offset="1" stop-color="#ff90d6"/>
+    </linearGradient>
+    <pattern id="stars" width="421" height="183" patternUnits="userSpaceOnUse">
+      <path fill="#fddfff" d="M25 47h2v2h-2zM184 97h3v3h-3zM255 34h2v2h-2zM324 118h2v2h-2zM67 126h2v2h-2zM134 18h2v2h-2zM380 60h2v2h-2zM284 165h3v2h-3zM105 149h2v2h-2z"/>
+      <path fill="#97eeff" d="M82 75h5v-6h2v6h5v2h-5v6h-2v-6h-5zM361 143h3v-4h2v4h3v2h-3v4h-2v-4h-3z"/>
+    </pattern>
+    <pattern id="windows" width="48" height="45" patternUnits="userSpaceOnUse">
+      <rect width="48" height="45" fill="#292360"/>
+      <path fill="#5752ac" d="M0 3h48v3H0zM0 12h16v3H0zM8 21h40v3H8zM24 30h24v3H24zM0 39h40v3H0z"/>
+      <path fill="#79dff9" d="M8 3h5v3H8zM32 12h13v3H32zM16 21h5v3h-5zM0 30h13v3H0zM32 39h5v3h-5z"/>
+      <path fill="#ffb6e9" d="M16 3h13v3H16zM0 12h5v3H0zM40 21h5v3h-5zM24 30h5v3h-5z"/>
+    </pattern>
+    <pattern id="pink" width="32" height="32" patternUnits="userSpaceOnUse">
+      <rect width="32" height="32" fill="#47266f"/>
+      <path fill="#9a4d9e" d="M0 2h32v3H0zM0 18h32v3H0z"/>
+      <path fill="#ff9ec6" d="M2 2h5v3H2zM18 10h12v3H18zM10 18h12v3H10zM2 26h5v3H2z"/>
+    </pattern>
+    <g id="block">
+      <path fill="#683b98" d="M0 410V298h26v-47h14v-8h25v8h12v32h38v-62h41v86h25v-38h40v20h45v-54h17v-9h20v9h20v70h30v-38h46v143z"/>
+      <path fill="url(#pink)" d="M0 410V274h48v136zM145 410V254h50v156zM231 410V315h75v95z"/>
+      <path fill="url(#windows)" d="M48 410V304h39V194h11v-10h26v10h14v216zM191 410V288h49v122zM300 410V262h60v148z"/>
+      <path fill="#19194a" d="M70 410V304h18v106zM136 410V194h13v216zM228 410V288h12v122zM300 410V262h12v148z"/>
+      <path stroke="#ff75ca" stroke-width="3" d="M88 197h48m-48 7h48m14 53h40m109 8h60m-168 27h37"/>
+      <path stroke="#73eaff" stroke-width="3" d="M88 214v122m47-122v46m58 38v61m164-84v90"/>
+      <path stroke="#22174d" stroke-width="2" d="M104 185v-27m12 27v-12m201 90v-28"/>
+      <path fill="#ff819e" d="M102 155h4v4h-4zM315 232h4v4h-4z"/>
+    </g>
+    <g id="front">
+      <path fill="#151742" d="M0 410v-65h31v-15h43v42h26v-17h24v-29h52v44h33v-15h27v-21h39v44h32v-60h43v36h50v56z"/>
+      <path stroke="#9681ff" stroke-width="4" stroke-dasharray="6 4 3 6 10 4 2 11" d="M0 390h400M0 379h400M33 343h39m56-4h41m141-6h37m-36 11h37"/>
+      <path stroke="#ff98cc" stroke-width="3" stroke-dasharray="12 7 4 3 7 12" d="M0 400h400M0 365h74m53-14h46m68-6h30m38 15h74"/>
+    </g>
+  </defs>
+  <rect width="1440" height="410" fill="url(#sky)"/>
+  <rect width="1440" height="300" fill="url(#stars)"/>
+  <circle cx="1336" cy="163" r="167" fill="url(#halo)"/>
+  <circle cx="1336" cy="163" r="76" fill="url(#moon)"/>
+  <path stroke="#a357b3" stroke-width="3" d="M1260 178h152m-148 12h144m-140 13h136m-127 14h118"/>
+  <path fill="#ffbcdc" opacity=".55" d="M1170 151h138v3h-138zM1237 145h40v2h-40zM1373 135h67v4h-67zM86 149h148v2H86zM0 145h87v4H0z"/>
+  <use href="#block" transform="translate(-58 0)"/>
+  <use href="#block" transform="translate(276 82) scale(1 .80)"/>
+  <use href="#block" transform="translate(620 0)"/>
+  <use href="#block" transform="translate(945 98) scale(1 .77)"/>
+  <use href="#block" transform="translate(1266 110) scale(1 .74)"/>
+  <!-- Illuminated lattice tower above the bay. -->
+  <g transform="translate(1312 0)">
+    <path stroke="#ff609e" stroke-width="10" fill="none" d="M-63 369Q-11 307 0 155Q11 307 63 369"/>
+    <path stroke="#ffddae" stroke-width="3" fill="none" d="M0 105v71m-7 37 17 21-26 22 36 24-47 23 64 24m-47-93 26 22-36 24 47 23-64 24M-59 367Q-8 297 0 161Q8 297 59 367"/>
+    <path fill="#ff6a91" d="M-3 115h6v10h-6zm0 20h6v13h-6zm-9 55h24v13h-24zm-17 77h58v14h-58z"/>
+    <path fill="#fff2ba" d="M-13 193h26v5h-26zm-17 77h60v6h-60zM-3 101h6v6h-6z"/>
+  </g>
+  <use href="#front"/><use href="#front" x="400"/><use href="#front" x="800"/><use href="#front" x="1200"/>
+  <path stroke="#ff96d6" stroke-width="3" d="M0 408h1440"/>
+</svg>

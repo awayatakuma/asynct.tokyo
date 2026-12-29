@@ -1,0 +1,486 @@
+---
+import AvatarSwitch from '../components/AvatarSwitch.astro'
+import Desktop from '../layouts/Desktop.astro'
+import type { ExpressionName } from '../lib/avatar-rig/engine'
+import '../styles/avatar.css'
+
+const EXPRESSIONS: ReadonlyArray<{
+  id: ExpressionName
+  emoji: string
+  label: string
+}> = [
+  { id: 'neutral', emoji: '🙂', label: '通常 (neutral)' },
+  { id: 'smile', emoji: '😊', label: '微笑み (smile)' },
+  { id: 'happy', emoji: '😄', label: '笑顔 (happy)' },
+  { id: 'surprised', emoji: '😮', label: '驚き (surprised)' },
+  { id: 'troubled', emoji: '😟', label: '困惑 (troubled)' },
+  { id: 'thinking', emoji: '🤔', label: '思案 (thinking)' },
+  { id: 'sad', emoji: '😢', label: '悲しみ (sad)' },
+  { id: 'confident', emoji: '😏', label: '自信 (confident)' },
+  { id: 'embarrassed', emoji: '😳', label: '照れ (embarrassed)' },
+  { id: 'eyes_closed', emoji: '😌', label: '閉眼 (eyes_closed)' },
+]
+---
+
+<Desktop
+  title="avatar.exe"
+  icon="about"
+  current="Avatar"
+  pageClass="page-avatar"
+  description="Interactive 2.5D Avatar Expression Studio powered by Anime2.5DRig WebGL2."
+  ogImage="/og/default.png"
+  robots="noindex,follow"
+  loadJpFont
+>
+  <AvatarSwitch />
+  <div class="studio-shell">
+    <div class="studio-stage-wrap">
+      <div
+        class="studio-frame"
+        data-studio-frame
+        data-studio-ready="false"
+        data-studio-state="static"
+      >
+        <div class="studio-stage">
+          <img
+            class="studio-fallback"
+            src="/profile.webp"
+            alt="asynct 2.5D avatar"
+            width="512"
+            height="512"
+          />
+          <canvas class="studio-canvas" aria-hidden="true"></canvas>
+          <div class="studio-loader" data-studio-loader hidden>
+            <div class="studio-runner" aria-hidden="true"></div>
+            <span class="studio-loader-text">Loading 2.5D rig...</span>
+          </div>
+        </div>
+      </div>
+      <div class="studio-status">
+        <span data-studio-expr-label>expr: smile</span>
+        <span data-studio-state-label>static preview</span>
+      </div>
+      <noscript>
+        <p class="studio-noscript">
+          JavaScript is disabled. Showing static portrait preview.
+        </p>
+      </noscript>
+    </div>
+
+    <div class="studio-controls">
+      <div class="studio-head">
+        <h2 class="studio-title">2.5D Expression Studio</h2>
+      </div>
+
+      <div>
+        <p class="studio-section-label">Expressions (10)</p>
+        <div class="expr-grid" role="group" aria-label="Avatar expressions">
+          {EXPRESSIONS.map(({ id, emoji, label }) => (
+            <button
+              type="button"
+              class="expr-btn"
+              data-expr-btn={id}
+              aria-pressed={id === 'smile' ? 'true' : 'false'}
+              disabled
+            >
+              <span class="expr-emoji" aria-hidden="true">{emoji}</span>
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <p class="studio-section-label">Controls</p>
+        <div class="mode-row">
+          <button
+            type="button"
+            class="mode-btn"
+            data-talk-btn
+            aria-pressed="false"
+            disabled
+          >
+            🗣️ Talk (口パク)
+          </button>
+          <button
+            type="button"
+            class="mode-btn"
+            data-gaze-btn
+            aria-pressed="true"
+            disabled
+          >
+            👀 Gaze (視線追従)
+          </button>
+          <button
+            type="button"
+            class="mode-btn"
+            data-play-btn
+            aria-pressed="false"
+            disabled
+          >
+            ▶ Resume
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</Desktop>
+
+<script>
+  import {
+    createAvatarEngine,
+    type AvatarEngineHandle,
+    type ExpressionName,
+  } from '../lib/avatar-rig/engine'
+
+  const frame = document.querySelector<HTMLElement>('[data-studio-frame]')
+  const canvas = document.querySelector<HTMLCanvasElement>('.studio-canvas')
+  const loader = document.querySelector<HTMLElement>('[data-studio-loader]')
+  const exprLabel = document.querySelector<HTMLElement>(
+    '[data-studio-expr-label]',
+  )
+  const stateLabel = document.querySelector<HTMLElement>(
+    '[data-studio-state-label]',
+  )
+  const exprButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-expr-btn]'),
+  )
+  const talkBtn = document.querySelector<HTMLButtonElement>('[data-talk-btn]')
+  const gazeBtn = document.querySelector<HTMLButtonElement>('[data-gaze-btn]')
+  const playBtn = document.querySelector<HTMLButtonElement>('[data-play-btn]')
+
+  if (frame && canvas) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const allControls = [
+      ...exprButtons,
+      ...(talkBtn ? [talkBtn] : []),
+      ...(gazeBtn ? [gazeBtn] : []),
+      ...(playBtn ? [playBtn] : []),
+    ]
+
+    let engine: AvatarEngineHandle | null = null
+    let loading: Promise<AvatarEngineHandle | null> | null = null
+    let ready = false
+    let failed = false
+    let contextLost = false
+    let restoreAttempts = 0
+    let destroyed = false
+    let pageHidden = false
+    let currentExpr: ExpressionName = 'smile'
+    let running = !reducedMotion.matches
+    let talking = false
+    let gaze = true
+    const MAX_RESTORE_ATTEMPTS = 2
+
+    const setControlsEnabled = (enabled: boolean) => {
+      for (const btn of allControls) {
+        btn.disabled = !enabled
+      }
+    }
+
+    const syncUi = (customStatus?: string) => {
+      if (failed) {
+        frame.dataset.studioReady = 'false'
+        frame.dataset.studioState = 'fallback'
+        if (loader) loader.hidden = true
+        setControlsEnabled(false)
+        if (stateLabel) stateLabel.textContent = 'static fallback'
+        if (playBtn) {
+          playBtn.setAttribute('aria-pressed', 'false')
+          playBtn.textContent = '▶ Resume'
+        }
+        return
+      }
+
+      frame.dataset.studioReady = ready ? 'true' : 'false'
+      frame.dataset.studioState = loading
+        ? 'loading'
+        : running
+          ? 'running'
+          : 'paused'
+
+      if (playBtn) {
+        playBtn.setAttribute('aria-pressed', String(running))
+        playBtn.textContent = running ? '⏸ Pause' : '▶ Resume'
+      }
+      if (talkBtn) talkBtn.setAttribute('aria-pressed', String(talking))
+      if (gazeBtn) gazeBtn.setAttribute('aria-pressed', String(gaze))
+      if (exprLabel) exprLabel.textContent = `expr: ${currentExpr}`
+
+      if (stateLabel) {
+        if (customStatus) {
+          stateLabel.textContent = customStatus
+        } else if (loading) {
+          stateLabel.textContent = 'loading'
+        } else if (running && ready) {
+          stateLabel.textContent = 'live · WebGL2'
+        } else if (reducedMotion.matches && !running) {
+          stateLabel.textContent = 'paused (reduced motion)'
+        } else {
+          stateLabel.textContent = 'paused'
+        }
+      }
+    }
+
+    const syncPlayback = () => {
+      if (!engine || destroyed) return
+      const shouldTick =
+        !pageHidden && running && document.visibilityState === 'visible'
+      if (shouldTick) {
+        engine.start()
+      } else {
+        engine.pause()
+      }
+    }
+
+    const exposeDebugHandle = () => {
+      ;(
+        window as unknown as {
+          __asynctStudio?: {
+            getFrameCount: () => number
+            isRunning: () => boolean
+            isReady: () => boolean
+            getState: () => string
+            getActiveExpression: () => ExpressionName
+          }
+        }
+      ).__asynctStudio = {
+        getFrameCount: () => engine?.getFrameCount() ?? 0,
+        isRunning: () => engine?.isRunning() ?? false,
+        isReady: () => ready,
+        getState: () => frame.dataset.studioState ?? 'static',
+        getActiveExpression: () => engine?.getActiveExpression() ?? currentExpr,
+      }
+    }
+
+    const ensureEngine = () => {
+      if (failed || destroyed || contextLost) return Promise.resolve(null)
+      if (engine) return Promise.resolve(engine)
+      if (loading) return loading
+
+      if (loader) loader.hidden = false
+      syncUi('loading')
+
+      loading = createAvatarEngine({
+        canvas,
+        expression: currentExpr,
+        maxFps: 30,
+        maxResolution: 640,
+        onReady: () => {
+          ready = true
+          if (loader) loader.hidden = true
+          syncUi()
+        },
+        onContextLost: () => {
+          contextLost = true
+          ready = false
+          if (engine) {
+            engine.destroy()
+            engine = null
+          }
+          syncUi('static fallback')
+        },
+        onError: () => {
+          failed = true
+          ready = false
+          if (engine) {
+            engine.destroy()
+            engine = null
+          }
+          syncUi()
+        },
+      })
+        .then((handle) => {
+          if (destroyed) {
+            handle.destroy()
+            return null
+          }
+          engine = handle
+          ready = true
+          restoreAttempts = 0
+          if (loader) loader.hidden = true
+          engine.setExpression(currentExpr)
+          engine.setTalking(talking)
+          engine.setGazeEnabled(gaze)
+          setControlsEnabled(true)
+          if (!pageHidden && document.visibilityState === 'visible') {
+            if (running) {
+              syncPlayback()
+            } else {
+              engine.renderOnce(true)
+            }
+          }
+          syncUi()
+          return engine
+        })
+        .catch(() => {
+          if (destroyed) return null
+          failed = true
+          ready = false
+          syncUi()
+          return null
+        })
+        .finally(() => {
+          loading = null
+          if (!destroyed && !failed) {
+            if (loader) loader.hidden = true
+            syncUi()
+          }
+        })
+
+      return loading
+    }
+
+    exposeDebugHandle()
+
+    if (reducedMotion.matches) {
+      running = false
+      setControlsEnabled(true)
+      syncUi('paused (reduced motion)')
+    } else {
+      setControlsEnabled(true)
+      void ensureEngine()
+    }
+
+    for (const btn of exprButtons) {
+      btn.addEventListener('click', () => {
+        if (failed) return
+        const expr = btn.dataset.exprBtn as ExpressionName | undefined
+        if (!expr) return
+        currentExpr = expr
+        for (const b of exprButtons) {
+          b.setAttribute('aria-pressed', String(b === btn))
+        }
+        if (exprLabel) exprLabel.textContent = `expr: ${expr}`
+        if (engine) {
+          engine.setExpression(expr)
+          if (!running) {
+            engine.renderOnce(true)
+          }
+        } else {
+          void ensureEngine()
+        }
+      })
+    }
+
+    talkBtn?.addEventListener('click', () => {
+      if (failed) return
+      talking = !talking
+      talkBtn.setAttribute('aria-pressed', String(talking))
+      engine?.setTalking(talking)
+    })
+
+    gazeBtn?.addEventListener('click', () => {
+      if (failed) return
+      gaze = !gaze
+      gazeBtn.setAttribute('aria-pressed', String(gaze))
+      engine?.setGazeEnabled(gaze)
+    })
+
+    playBtn?.addEventListener('click', () => {
+      if (failed) return
+      running = !running
+      if (engine) {
+        syncPlayback()
+        syncUi()
+      } else if (running) {
+        void ensureEngine()
+        syncUi()
+      } else {
+        syncUi()
+      }
+    })
+
+    reducedMotion.addEventListener('change', () => {
+      if (failed) return
+      if (reducedMotion.matches && running) {
+        running = false
+        engine?.pause()
+        syncUi('paused (reduced motion)')
+      } else {
+        syncUi()
+      }
+    })
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || !engine || !running || !gaze) {
+        return
+      }
+      const rect = frame.getBoundingClientRect()
+      const cx = rect.left + rect.width * 0.5
+      const cy = rect.top + rect.height * 0.45
+      const radius = Math.max(window.innerWidth * 0.42, rect.width * 1.4, 240)
+      engine.setPointer(
+        (event.clientX - cx) / radius,
+        -(event.clientY - cy) / radius,
+      )
+    }
+
+    const resetPointer = () => {
+      engine?.setPointer(0, 0)
+    }
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    document.documentElement.addEventListener('pointerleave', resetPointer)
+    window.addEventListener('blur', resetPointer)
+
+    document.addEventListener('visibilitychange', () => {
+      syncPlayback()
+    })
+
+    const onContextRestored = () => {
+      if (destroyed || !contextLost) return
+      if (restoreAttempts >= MAX_RESTORE_ATTEMPTS) {
+        contextLost = false
+        failed = true
+        syncUi()
+        return
+      }
+      restoreAttempts += 1
+      contextLost = false
+      if (!pageHidden) {
+        void ensureEngine()
+      }
+      syncUi()
+    }
+    canvas.addEventListener('webglcontextrestored', onContextRestored)
+
+    window.addEventListener('pagehide', (event: PageTransitionEvent) => {
+      pageHidden = true
+      resetPointer()
+      if (event.persisted) {
+        engine?.pause()
+        return
+      }
+      destroyed = true
+      window.removeEventListener('pointermove', onPointerMove)
+      document.documentElement.removeEventListener('pointerleave', resetPointer)
+      window.removeEventListener('blur', resetPointer)
+      canvas.removeEventListener('webglcontextrestored', onContextRestored)
+      engine?.destroy()
+      engine = null
+    })
+
+    window.addEventListener('pageshow', (event: PageTransitionEvent) => {
+      pageHidden = false
+      if (!event.persisted || destroyed) return
+      if (reducedMotion.matches && running) {
+        running = false
+      }
+      if (engine) {
+        const gl = canvas.getContext('webgl2')
+        if (gl?.isContextLost()) {
+          engine.destroy()
+          engine = null
+          ready = false
+        }
+      }
+      if (running && !engine && !loading && !failed) {
+        void ensureEngine()
+      } else {
+        syncUi()
+        syncPlayback()
+      }
+    })
+  }
+</script>

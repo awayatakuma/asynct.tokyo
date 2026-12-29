@@ -1,0 +1,265 @@
+.page-avatar .window {
+  width: min(72vw, 960px);
+}
+
+.studio-shell {
+  border: var(--line);
+  border-top: none;
+  border-radius: 0 0 5px 5px;
+  background: var(--paper);
+  padding: clamp(0.95rem, 2vw, 1.5rem);
+  display: grid;
+  grid-template-columns: minmax(260px, 0.92fr) minmax(0, 1.08fr);
+  align-items: start;
+  gap: clamp(1rem, 2.2vw, 1.6rem);
+}
+
+.studio-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.studio-frame {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  padding: 5px;
+  background: #ffffff;
+  border: 2px solid #8a78c4;
+  border-radius: 6px;
+  box-shadow: inset 1px 1px #f3eaff;
+  overflow: hidden;
+}
+
+.studio-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  background: linear-gradient(180deg, #6ec1ff 0%, #aee1ff 100%);
+}
+
+.studio-fallback,
+.studio-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.13);
+  clip-path: inset(6%);
+  background: linear-gradient(180deg, #6ec1ff 0%, #aee1ff 100%);
+}
+
+.studio-canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.studio-frame[data-studio-ready='true'] .studio-canvas {
+  opacity: 1;
+}
+
+/* Genuine non-blocking loader using the running chibi sprite while WebGL2 rig fetches */
+.studio-loader {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-window-ui, 2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background: rgba(246, 238, 255, 0.86);
+  backdrop-filter: blur(2px);
+}
+
+.studio-loader[hidden] {
+  display: none;
+}
+
+.studio-runner {
+  width: 80px;
+  height: 100px;
+  background: url('/pet/running-right.webp') 0 0 / 640px 100px no-repeat;
+  animation: studio-run 0.62s steps(8) infinite;
+}
+
+@keyframes studio-run {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: -640px;
+  }
+}
+
+.studio-loader-text {
+  font: 600 0.78rem/1.2 'IBM Plex Mono', monospace;
+  color: var(--ink);
+}
+
+.studio-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.42rem 0.7rem;
+  background: #ffffff;
+  border: 1.5px solid #b8a3e6;
+  border-radius: 6px;
+  font: 600 0.78rem/1.2 'IBM Plex Mono', monospace;
+  color: #4f3d85;
+}
+
+.studio-noscript {
+  margin: 0;
+  padding: 0.42rem 0.65rem;
+  background: #fff4d8;
+  border: 1.5px solid #b89852;
+  border-radius: 6px;
+  font: 600 0.76rem/1.35 'IBM Plex Mono', monospace;
+  color: #4c3710;
+}
+
+.studio-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.studio-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.studio-title {
+  margin: 0;
+  font: 700 clamp(1.35rem, 2.2vw, 1.85rem)/1.1 var(--pixel);
+  color: var(--ink);
+}
+
+.studio-sub {
+  margin: 0;
+  font:
+    400 0.86rem/1.55 'IBM Plex Sans JP',
+    system-ui,
+    sans-serif;
+  color: #503e84;
+}
+
+.studio-section-label {
+  margin: 0 0 0.42rem;
+  font: 600 0.78rem/1.2 'IBM Plex Mono', monospace;
+  color: #5c4991;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.expr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.expr-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.65rem;
+  border: 1.5px solid #7d67b8;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fcf8ff 0%, #ede3fb 100%);
+  box-shadow: inset 1.5px 1.5px #ffffff;
+  font:
+    600 0.84rem/1.2 'IBM Plex Sans JP',
+    'IBM Plex Mono',
+    sans-serif;
+  color: #2f1d59;
+  cursor: pointer;
+  text-align: left;
+}
+
+.expr-btn[aria-pressed='true'] {
+  background: linear-gradient(180deg, #ffc1e6 0%, #ff99d4 100%);
+  border-color: var(--ink);
+  box-shadow:
+    inset 1.5px 1.5px #ffe8f6,
+    1px 2px var(--ink);
+}
+
+@media (hover: hover) {
+  .expr-btn:hover {
+    background: var(--pink);
+    border-color: var(--ink);
+  }
+}
+
+.expr-btn:focus-visible,
+.mode-btn:focus-visible {
+  outline: 3px solid #7140d7;
+  outline-offset: 1px;
+}
+
+.expr-btn:disabled,
+.mode-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.expr-emoji {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.48rem;
+}
+
+.mode-btn {
+  flex: 1 1 120px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 38px;
+  padding: 0.4rem 0.7rem;
+  border: var(--line);
+  border-radius: 7px;
+  background: linear-gradient(180deg, #f6efff 0%, #dfd0f7 100%);
+  box-shadow:
+    inset 2px 2px #ffffff,
+    inset -2px -2px #b79de0,
+    1px 2px var(--ink);
+  font: 600 0.82rem/1.2 'IBM Plex Mono', monospace;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.mode-btn[aria-pressed='true'] {
+  background: linear-gradient(180deg, #b8fff0 0%, #76f2d8 100%);
+  box-shadow:
+    inset 2px 2px #e8fff9,
+    inset -2px -2px #4cc4aa,
+    1px 2px var(--ink);
+}
+
+@media (max-width: 760px) {
+  .page-avatar .window {
+    width: min(94vw, 520px);
+  }
+  .studio-shell {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.78rem;
+  }
+  .studio-frame {
+    max-width: 300px;
+    margin: 0 auto;
+  }
+}
