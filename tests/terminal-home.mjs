@@ -148,7 +148,22 @@ try {
       assert.ok(await actor.isVisible())
     }
     await page.locator('[data-term-chip="chibi bye"]').click()
-    await actor.waitFor({state:'hidden'})
+    await page.waitForFunction(
+      (byePool) => {
+        const a = document.querySelector('[data-pet-actor]')
+        const b = document.querySelector('[data-pet-bubble]')
+        const t = document.querySelector('[data-pet-bubble-text]')?.textContent ?? ''
+        return (
+          a?.getAttribute('data-pet-motion') === 'waving' &&
+          b &&
+          !b.hasAttribute('hidden') &&
+          byePool.includes(t)
+        )
+      },
+      chibiLines.bye,
+      { timeout: 3000 },
+    )
+    await actor.waitFor({ state: 'hidden', timeout: 4000 })
     const winAfterBye = await page.locator('.window').boundingBox()
     assert.ok(
       Math.abs(winAfterBye.x - winBefore.x) < 1 &&

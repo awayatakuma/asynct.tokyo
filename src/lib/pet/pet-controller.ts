@@ -31,7 +31,7 @@ export interface PetSnapshot {
 
 export interface PetControllerAPI {
   getState(): PetSnapshot
-  dismiss(): void
+  dismiss(options?: { bubble?: string; immediate?: boolean }): void
   setPaused(paused: boolean): void
   togglePause(): void
   playMotion(
@@ -142,6 +142,7 @@ export function initDesktopPet(refs: PetDomRefs): PetControllerAPI {
   let reaction: PetReactionName | null = null
   let lookDir: number | null = null
   let holdLock = false
+  let dismissing = false
 
   let activeListenersBound = false
   let sceneObserver: MutationObserver | null = null
@@ -154,6 +155,8 @@ export function initDesktopPet(refs: PetDomRefs): PetControllerAPI {
   let idleMotionTimer: number | null = null
   let bubbleTimer: number | null = null
   let effectTimer: number | null = null
+  let dismissTimer: number | null = null
+  let dismissFadeTimer: number | null = null
   let lastPointerMoveMs = 0
 
   // Dragging & tap tracking
@@ -209,7 +212,7 @@ export function initDesktopPet(refs: PetDomRefs): PetControllerAPI {
   const isNight = (): boolean => readScene() === 'night'
 
   const getSnapshot = (): PetSnapshot => ({
-    active,
+    active: active && !dismissing,
     paused,
     motion,
     reaction,
@@ -338,12 +341,24 @@ export function initDesktopPet(refs: PetDomRefs): PetControllerAPI {
     }
   }
 
+  const clearDismissTimers = () => {
+    if (dismissTimer !== null) {
+      window.clearTimeout(dismissTimer)
+      dismissTimer = null
+    }
+    if (dismissFadeTimer !== null) {
+      window.clearTimeout(dismissFadeTimer)
+      dismissFadeTimer = null
+    }
+  }
+
   const stopAllTimers = () => {
     cancelMoveRaf()
     cancelFallRaf()
     clearMotionRevertTimer()
     clearLookResetTimer()
     clearIdleMotionTimer()
+    clearDismissTimers()
     hideBubble()
     clearEffectClasses()
   }
@@ -594,7 +609,7 @@ export function initDesktopPet(refs: PetDomRefs): PetControllerAPI {
 
   // Global mouse/pointer eye tracking (bound ONLY when pet is active!)
   const handleWindowPointerMove = (e: PointerEvent) => {
-    if (!active || paused || dragging || document.hidden) return
+    if (!active || dismissing || paused || dragging || document.hidden) return
     if (e.pointerType === 'touch') return
     if (moveRafId !== null || fallRafId !== null) return
     if (holdLock || motionRevertTimer !== null) return
@@ -808,6 +823,7 @@ export function initDesktopPet(refs: PetDomRefs): PetControllerAPI {
 
   const dismissInternal = (saveToStorage: boolean) => {
     active = false
+    dismissing = false
     dragging = false
     pointerDown = false
     activePointerId = null
@@ -824,6 +840,7 @@ export function initDesktopPet(refs: PetDomRefs): PetControllerAPI {
     refs.sprite.style.removeProperty('--pet-frames')
     refs.sprite.style.removeProperty('--pet-frame')
     refs.sprite.style.removeProperty('--pet-dur')
+    delete refs.actor.dataset.petLeaving
     refs.actor.dataset.petAnimating = 'false'
     refs.actor.dataset.petDragging = 'false'
     refs.layer.dataset.petActive = 'false'
@@ -874,7 +891,7 @@ export function initDesktopPet(refs: PetDomRefs): PetControllerAPI {
 
   // Pointer interactions on chibi hitbox (tap vs drag)
   refs.hitbox.addEventListener('pointerdown', (e: PointerEvent) => {
-    if (!active) return
+    if (!active || dismissing) return
     if (e.pointerType === 'mouse' && e.button !== 0) return
 
     if (e.pointerType === 'touch') refs.hitbox.focus({ preventScroll: true })
@@ -956,7 +973,7 @@ export function initDesktopPet(refs: PetDomRefs): PetControllerAPI {
 
   // Keyboard support on hitbox
   refs.hitbox.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (!active) return
+    if (!active || dismissing) return
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       triggerTap()
@@ -974,6 +991,10 @@ export function initDesktopPet(refs: PetDomRefs): PetControllerAPI {
 
   // BFCache, cross-tab storage, and OS reduced-motion listeners
   window.addEventListener('pagehide', (e: PageTransitionEvent) => {
+    if (dismissing) {
+      dismissInternal(false)
+      return
+    }
     if (e.persisted && active) {
       stopAllTimers()
     }
@@ -1007,8 +1028,60 @@ export function initDesktopPet(refs: PetDomRefs): PetControllerAPI {
   const api: PetControllerAPI = {
     getState: getSnapshot,
 
-    dismiss() {
-      dismissInternal(true)
+    dismiss(options) {
+      if (!active) {
+        if (options?.immediate) dismissInternal(true)
+        return
+      }
+      if (options?.immediate) {
+        dismissInternal(true)
+        return
+      }
+      if (dismissing) return
+
+      dismissing = true
+      holdLock = true
+      dragging = false
+      pointerDown = false
+      activePointerId = null
+      tapTimestamps = []
+      liftY = 0
+      tiltDeg = 0
+
+      cancelMoveRaf(true)
+      cancelFallRaf()
+      clearMotionRevertTimer()
+      clearLookResetTimer()
+      clearIdleMotionTimer()
+      clearEffectClasses()
+      refs.actor.dataset.petDragging = 'false'
+      applyTransform()
+
+      // Persist inactive immediately so reload/navigation during farewell won't re-summon her
+      writePersistedState({ active: false, paused, xRatio })
+
+      const byeText = options?.bubble ?? pickChibiLine('bye')
+      if (paused || reducedMotionQuery.matches) {
+        applySpriteReaction('waving')
+        showBubble(byeText, 1100)
+        dismissTimer = window.setTimeout(() => {
+          dismissTimer = null
+          dismissInternal(true)
+        }, 1050)
+        return
+      }
+
+      applySpriteMotion('waving')
+      showBubble(byeText, 1550)
+      dismissTimer = window.setTimeout(() => {
+        dismissTimer = null
+        if (!active || !dismissing) return
+        refs.actor.dataset.petLeaving = 'true'
+        dismissFadeTimer = window.setTimeout(() => {
+          dismissFadeTimer = null
+          dismissInternal(true)
+        }, 260)
+      }, 1150)
     },
 
     setPaused(nextPaused: boolean) {
@@ -1107,6 +1180,26 @@ export function initDesktopPet(refs: PetDomRefs): PetControllerAPI {
             ? xRatio
             : DEFAULT_X_RATIO
       const announce = options?.bubble
+
+      if (active && dismissing) {
+        clearDismissTimers()
+        dismissing = false
+        holdLock = false
+        delete refs.actor.dataset.petLeaving
+        if (typeof options?.xRatio === 'number') {
+          xRatio = targetRatio
+          currentX = ratioToX(xRatio)
+          applyTransform()
+        }
+        persist()
+        if (paused || reducedMotionQuery.matches) {
+          applySpriteReaction('waving')
+          if (announce) showBubble(announce, 2600)
+        } else {
+          playTemporaryMotion('waving', 1400, announce)
+        }
+        return
+      }
 
       if (!active) {
         paused = reducedMotionQuery.matches ? true : false

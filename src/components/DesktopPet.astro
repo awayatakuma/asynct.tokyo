@@ -69,7 +69,16 @@
     flex-direction: column;
     align-items: center;
     pointer-events: none;
-    will-change: transform;
+    will-change: transform, opacity;
+    transition: opacity 240ms ease-out;
+  }
+
+  .pet-actor[data-pet-leaving='true'] {
+    opacity: 0;
+  }
+
+  .pet-actor[data-pet-leaving='true'] .pet-hitbox {
+    pointer-events: none;
   }
 
   .pet-body {
@@ -247,6 +256,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .pet-actor {
+      transition: none;
+    }
     .pet-body {
       transition: none;
     }

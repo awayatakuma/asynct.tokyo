@@ -721,11 +721,12 @@ export function executeTerminalCommand(
       }
     }
     if (argLower === 'bye') {
+      const bubble = pickChibiLine('bye')
       return {
         lines: [
           {
             kind: 'system',
-            text: `Chibi: ${pickChibiLine('bye')}`,
+            text: `Chibi: ${bubble}`,
           },
         ],
         expression: 'smile',
@@ -733,7 +734,7 @@ export function executeTerminalCommand(
         talkMs: 750,
         moodLabel: 'PET OFF',
         guideEvent: 'run_pet_bye',
-        petEffect: { action: 'dismiss' },
+        petEffect: { action: 'dismiss', bubble },
       }
     }
     if (

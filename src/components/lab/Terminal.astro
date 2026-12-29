@@ -1217,7 +1217,7 @@ const QUICK_COMMANDS: readonly string[] = [
         if (fx.action === 'summon') {
           pet.summon(fx.bubble ? { bubble: fx.bubble } : undefined)
         } else if (fx.action === 'dismiss') {
-          pet.dismiss()
+          pet.dismiss(fx.bubble ? { bubble: fx.bubble } : undefined)
         } else if (guideEvent === 'run_pet_asynct' && pet.getState().active) {
           if (fx.action === 'motion' && fx.motion) {
             pet.playMotion(fx.motion, {
