@@ -1,22 +1,19 @@
-/* Shared avatar pause/play button matching Portrait.astro */
+/* Shared avatar pause/play button matching Portrait.astro.
+   Outer button keeps a >=32x32px touch target while the inner face preserves
+   the compact retro button cap on mobile portraits. */
 
 .lab-avatar-toggle {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
+  right: 6px;
+  bottom: 6px;
   z-index: 4;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border: 2px solid #3a2468;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #faf2ff 0%, #e4d4fb 100%);
-  box-shadow:
-    inset 1.5px 1.5px #ffffff,
-    inset -1.5px -1.5px #b79de0,
-    1px 2px #3a246855;
+  border: none;
+  background: transparent;
   color: #3a2468;
   cursor: pointer;
 }
@@ -25,18 +22,36 @@
   display: none;
 }
 
-.lab-avatar-toggle[aria-pressed='false'] {
+.lab-avatar-toggle-face {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #3a2468;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #faf2ff 0%, #e4d4fb 100%);
+  box-shadow:
+    inset 1.5px 1.5px #ffffff,
+    inset -1.5px -1.5px #b79de0,
+    1px 2px #3a246855;
+}
+
+.lab-avatar-toggle[aria-pressed='false'] .lab-avatar-toggle-face {
   background: linear-gradient(180deg, #f0e7fc 0%, #d4c3f0 100%);
   opacity: 0.92;
 }
 
 @media (hover: hover) {
-  .lab-avatar-toggle:hover {
+  .lab-avatar-toggle:hover .lab-avatar-toggle-face {
     background: linear-gradient(180deg, #ffd1ec 0%, #ff9dd6 100%);
   }
 }
 
 .lab-avatar-toggle:focus-visible {
+  outline: none;
+}
+
+.lab-avatar-toggle:focus-visible .lab-avatar-toggle-face {
   outline: 3px solid #7140d7;
   outline-offset: 1px;
 }

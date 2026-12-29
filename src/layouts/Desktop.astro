@@ -10,6 +10,8 @@ import '../styles/desktop.css'
 
 interface Props {
   title: string
+  documentTitle?: string
+  lang?: 'en' | 'ja'
   icon?: string
   current?: string
   pageClass?: string
@@ -23,6 +25,8 @@ interface Props {
 
 const {
   title,
+  documentTitle,
+  lang = 'en',
   icon,
   current = title,
   pageClass,
@@ -33,6 +37,7 @@ const {
   canonical,
   loadJpFont = false,
 } = Astro.props
+const pageTitle = documentTitle ?? `${title} · asynctOS`
 const site = 'https://asynct.tokyo'
 const defaultCanonical =
   site +
@@ -60,7 +65,7 @@ const pathLabel =
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta
@@ -69,7 +74,7 @@ const pathLabel =
     />
     <meta name="robots" content={robots} />
     <meta name="description" content={description} />
-    <title>{title} · asynctOS</title>
+    <title>{pageTitle}</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -91,14 +96,14 @@ const pathLabel =
     <link rel="alternate" type="application/rss+xml" title="asynctOS Blog RSS" href="/feed.xml" />
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="asynctOS" />
-    <meta property="og:title" content={`${title} · asynctOS`} />
+    <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={ogUrl} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={`${title} · asynctOS`} />
+    <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
     {loadJpFont && (

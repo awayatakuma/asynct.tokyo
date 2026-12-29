@@ -17,6 +17,7 @@ export interface BlogPostMeta {
   description: string
   emoji: string
   tags: string[]
+  lang: 'ja' | 'en'
   readingMinutes: number
 }
 
@@ -136,6 +137,20 @@ function postprocessHtml(html: string): string {
   return out
 }
 
+function detectPostLang(
+  frontmatterLang: unknown,
+  title: string,
+  content: string,
+): 'ja' | 'en' {
+  if (frontmatterLang === 'ja' || frontmatterLang === 'en') {
+    return frontmatterLang
+  }
+  const jpPattern = /[\u3040-\u30ff\u4e00-\u9faf]/g
+  if (jpPattern.test(title)) return 'ja'
+  const jpCount = (content.match(jpPattern) || []).length
+  return jpCount >= 20 ? 'ja' : 'en'
+}
+
 function estimateReadingMinutes(content: string): number {
   const plain = content
     .replace(/```[\s\S]*?```/g, ' ')
@@ -182,13 +197,15 @@ export async function getAllPosts(): Promise<BlogPost[]> {
         .filter((h) => h.depth >= 2 && h.depth <= 3)
         .map((h) => ({ depth: h.depth, slug: h.slug, text: h.text }))
 
+      const title = String(data.title || slug)
       posts.push({
         slug,
-        title: String(data.title || slug),
+        title,
         date: String(data.date || ''),
         description: String(data.description || ''),
         emoji: String(data.emoji || '📝'),
         tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+        lang: detectPostLang(data.lang, title, content),
         readingMinutes: estimateReadingMinutes(content),
         html,
         headings,

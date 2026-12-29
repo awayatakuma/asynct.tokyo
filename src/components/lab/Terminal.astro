@@ -129,7 +129,9 @@ const QUICK_COMMANDS: readonly string[] = [
           aria-label="Pause 2.5D avatar animation"
           title="Pause 2.5D avatar animation"
         >
-          <span class="lab-avatar-toggle-icon" aria-hidden="true"></span>
+          <span class="lab-avatar-toggle-face" aria-hidden="true">
+            <span class="lab-avatar-toggle-icon"></span>
+          </span>
         </button>
       </div>
 
@@ -686,8 +688,14 @@ const QUICK_COMMANDS: readonly string[] = [
       margin-left: 0;
     }
     .term-avatar-frame .lab-avatar-toggle {
-      right: 3px;
-      bottom: 3px;
+      right: 0;
+      bottom: 0;
+      width: 32px;
+      height: 32px;
+      padding: 0 3px 3px 0;
+      place-items: end;
+    }
+    .term-avatar-frame .lab-avatar-toggle-face {
       width: 22px;
       height: 22px;
       border-width: 1.5px;
@@ -768,8 +776,14 @@ const QUICK_COMMANDS: readonly string[] = [
       height: 78px;
     }
     .term-avatar-frame .lab-avatar-toggle {
-      right: 2px;
-      bottom: 2px;
+      right: 0;
+      bottom: 0;
+      width: 32px;
+      height: 32px;
+      padding: 0 2px 2px 0;
+      place-items: end;
+    }
+    .term-avatar-frame .lab-avatar-toggle-face {
       width: 20px;
       height: 20px;
     }
@@ -1271,22 +1285,31 @@ const QUICK_COMMANDS: readonly string[] = [
             : ''
         syncFormState()
       } else if (e.key === 'Tab') {
-        e.preventDefault()
-        cancelTyping()
+        if (e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return
+        const current = input.value
+        if (!current.trim()) return
         const { completed, suggestions } = completeTerminalInput(
-          input.value,
+          current,
           data,
         )
+        if (completed === current) {
+          if (hintEl && suggestions.length > 1) {
+            hintEl.textContent = `Matches: ${suggestions.join(' · ')}`
+          }
+          return
+        }
+        e.preventDefault()
+        cancelTyping()
         input.value = completed
         syncFormState()
         if (hintEl) {
           hintEl.textContent =
             suggestions.length > 1
               ? `Matches: ${suggestions.join(' · ')}`
-              : suggestions.length === 1
-                ? `Completed "${completed}" — press Enter or Run.`
-                : 'No matching command. Try `help`.'
+              : `Completed "${completed}" — press Enter or Run.`
         }
+      } else if (e.key === 'Escape') {
+        cancelTyping()
       } else if (e.key.toLowerCase() === 'l' && e.ctrlKey) {
         e.preventDefault()
         typeAndRunCommand('clear')

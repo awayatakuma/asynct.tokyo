@@ -30,6 +30,57 @@ try {
     const foot = await page.locator(width < 761 ? '.shortcuts' : 'footer').boundingBox()
     if (box.y + box.height > foot.y) errors.push(width + ': Run hidden')
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push(width + ': overflow')
+
+    // Avatar pause/play button must maintain a >=32x32px touch target across all viewports
+    await page.waitForSelector('[data-term-toggle]:not([hidden])', { timeout: 8000 })
+    const toggleBox = await page.locator('[data-term-toggle]').boundingBox()
+    assert.ok(
+      toggleBox && toggleBox.width >= 32 && toggleBox.height >= 32,
+      `${width}: avatar toggle target too small (${JSON.stringify(toggleBox)})`,
+    )
+
+    // Keyboard focus must NEVER be trapped in the terminal input
+    if (width === 1440) {
+      await input.fill('')
+      await input.focus()
+      await page.keyboard.press('Tab')
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.hasAttribute('data-term-input')),
+        false,
+        'Empty terminal input trapped forward Tab focus',
+      )
+      await input.focus()
+      await page.keyboard.press('Shift+Tab')
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.hasAttribute('data-term-input')),
+        false,
+        'Empty terminal input trapped Shift+Tab focus',
+      )
+      await input.fill('who')
+      await input.focus()
+      await page.keyboard.press('Tab')
+      assert.equal(await input.inputValue(), 'whoami', 'Tab should complete unique prefix')
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.hasAttribute('data-term-input')),
+        true,
+        'Completing prefix should keep focus on input for Enter',
+      )
+      await page.keyboard.press('Tab')
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.hasAttribute('data-term-input')),
+        false,
+        'Second Tab on completed command must move focus out',
+      )
+      await input.focus()
+      await page.keyboard.press('Shift+Tab')
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.hasAttribute('data-term-input')),
+        false,
+        'Shift+Tab on filled input must move focus backward',
+      )
+      await input.fill('')
+    }
+
     await page.screenshot({ path: 'tests/screens/terminal-' + width + '.png' })
     assert.equal(await page.locator('[data-term-bubble],[data-term-mode-toggle]').count(),0)
     const chibi = page.locator('[data-term-chibi-stage]')

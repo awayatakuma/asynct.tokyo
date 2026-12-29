@@ -70,9 +70,9 @@ const extraTags = tags.slice(7)
                   {post.readingMinutes} min
                 </span>
               </div>
-              <h3 class="blog-card-title">{post.title}</h3>
+              <h3 class="blog-card-title" lang={post.lang}>{post.title}</h3>
               {post.description && (
-                <p class="blog-card-desc">{post.description}</p>
+                <p class="blog-card-desc" lang={post.lang}>{post.description}</p>
               )}
             </a>
             {post.tags.length > 0 && (

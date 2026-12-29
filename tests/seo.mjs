@@ -127,4 +127,64 @@ assert.ok(headers.includes('X-Content-Type-Options: nosniff'), 'dist/_headers mi
 const redirects = readDist('_redirects')
 assert.ok(redirects.includes('/blog/tag /blog 301'), 'dist/_redirects missing /blog/tag redirect')
 
+// 7. Language attributes, human-readable blog titles, terms accuracy & clean links
+const jpPages = [
+  'terms/index.html',
+  'blog/acid-c-defines-which-state-is-correct/index.html',
+  'blog/refactoring-sabidb-in-gw/index.html',
+  'blog/re-update-my-blog-failure/index.html',
+  'blog/prompt-engineer-for-llms-memo/index.html',
+  'blog/thoughtworks-technology-rader-volume32/index.html',
+]
+for (const file of jpPages) {
+  const html = readDist(file)
+  assert.ok(html.includes('<html lang="ja">'), `${file} should have <html lang="ja">`)
+}
+const enPages = [
+  'index.html',
+  'about/index.html',
+  'works/index.html',
+  'blog/how-to-deal-with-mdx/index.html',
+  'blog/amazon-kinesis-makes-you-psycho/index.html',
+  'blog/what-you-really-need-may-sqs/index.html',
+]
+for (const file of enPages) {
+  const html = readDist(file)
+  assert.ok(html.includes('<html lang="en">'), `${file} should have <html lang="en">`)
+}
+
+const acidHtml = readDist('blog/acid-c-defines-which-state-is-correct/index.html')
+assert.ok(
+  acidHtml.includes('<title>ACIDのCだけ腑に落ちないのはなぜか――RDBMSを自作して確かめた | asynct</title>') ||
+    acidHtml.includes('| asynct</title>'),
+  'blog post <title> should use human-readable title | asynct',
+)
+assert.ok(
+  !acidHtml.includes('<title>Blog · acid-c-defines-which-state-is-correct'),
+  'blog post <title> must not expose raw slug',
+)
+assert.ok(
+  !acidHtml.includes('property="og:title" content="Blog · acid-c-defines-which-state-is-correct'),
+  'blog post og:title must not expose raw slug',
+)
+assert.ok(
+  acidHtml.includes('Blog · acid-c-defines-which-state-is-correct'),
+  'blog post window title should keep retro slug chrome',
+)
+
+const sqsHtml = readDist('blog/what-you-really-need-may-sqs/index.html')
+assert.ok(
+  !sqsHtml.includes('https://asynctp.tokyo/'),
+  'SQS blog post should not link to legacy asynctp.tokyo domain',
+)
+assert.ok(
+  sqsHtml.includes('href="/blog/amazon-kinesis-makes-you-psycho"'),
+  'SQS blog post should link to relative /blog/amazon-kinesis-makes-you-psycho',
+)
+
+const termsHtml = readDist('terms/index.html')
+assert.ok(termsHtml.includes('localStorage') && termsHtml.includes('sessionStorage'), 'terms should document localStorage & sessionStorage')
+assert.ok(termsHtml.includes('Cloudflare Pages'), 'terms should document Cloudflare Pages')
+assert.ok(termsHtml.includes('Google Fonts'), 'terms should document Google Fonts')
+
 console.log('Release SEO, sitemap, robots, Cloudflare Pages config, and RSS /feed checks OK')
