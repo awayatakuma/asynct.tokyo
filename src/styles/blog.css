@@ -727,10 +727,6 @@
 }
 
 @media (max-width: 760px) {
-  .page-blog main {
-    padding: calc(var(--safe-top) + clamp(56px, 8svh, 90px)) 0
-      var(--mobile-bottom-clear);
-  }
   .page-blog .window {
     width: min(94vw, 560px);
   }

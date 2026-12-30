@@ -457,7 +457,7 @@ try {
   }
 
   // ---------------------------------------------------------------------------
-  // 6. Multi-viewport layout audit (7 viewports x 9 pages)
+  // 6. Multi-viewport layout audit (7 viewports x 10 pages)
   // ---------------------------------------------------------------------------
   {
     const viewports = [
@@ -477,6 +477,7 @@ try {
       '/blog/how-to-deal-with-mdx',
       '/blog/tag/aws',
       '/avatar',
+      '/avatar/chibi',
       '/terms',
       '/404',
     ]
@@ -488,6 +489,7 @@ try {
       page.on('pageerror', (e) =>
         failures.push(`matrix ${width}x${height}: ${e.message}`),
       )
+      let windowTop
       for (const route of routes) {
         const res = await page.goto(base + route, { waitUntil: 'load' })
         if (route !== '/404') {
@@ -504,8 +506,14 @@ try {
           const h1 = document.querySelector('main h1')?.getBoundingClientRect()
           const headerCoversH1 =
             header && h1 ? h1.top < header.bottom - 2 : false
-          return { overflow, headerCoversH1 }
+          const top = document.querySelector('main .window').getBoundingClientRect().top
+          return { overflow, headerCoversH1, top }
         })
+        windowTop ??= check.top
+        verify(
+          Math.abs(check.top - windowTop) < 1,
+          `matrix ${width}x${height} ${route} window top ${check.top}, expected ${windowTop}`,
+        )
         verify(
           !check.overflow,
           `matrix ${width}x${height} ${route} horizontal overflow`,
@@ -536,7 +544,7 @@ try {
       }
       await page.close()
     }
-    console.log('6. Multi-viewport layout matrix (7 viewports x 9 pages) OK')
+    console.log('6. Multi-viewport layout matrix (7 viewports x 10 pages) OK')
   }
 
   assert.deepEqual(failures, [])
