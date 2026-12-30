@@ -693,7 +693,8 @@ const QUICK_COMMANDS: readonly string[] = [
       border-width: 1.5px;
     }
     .term-log {
-      height: clamp(148px, 24svh, 204px);
+      /* Reserve the dock and Chibi's space when device insets reduce usable height. */
+      height: clamp(148px, min(24svh, 100svh - var(--safe-top) - var(--safe) - 605px), 204px);
       padding: 0.48rem 0.56rem;
       font-size: 11.6px;
       line-height: 1.38;
