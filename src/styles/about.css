@@ -595,10 +595,6 @@
 }
 
 @media (max-width: 760px) {
-  .page-about main {
-    padding: calc(var(--safe-top) + clamp(56px, 8svh, 92px)) 0
-      var(--mobile-bottom-clear);
-  }
   .page-about .window {
     width: min(92vw, 520px);
   }

@@ -65,7 +65,7 @@ npm run dev
 ターミナルに表示されたローカル URL を開いてください。
 
 <details>
-<summary>本番ビルド、テスト、Cloudflare Pages の設定</summary>
+<summary>本番ビルド、テスト、Cloudflare Workers の設定</summary>
 
 開発サーバーを停止し、次のコマンドで本番ビルドを配信します。
 
@@ -85,7 +85,7 @@ npm run test:about-sql
 npm run test:chibi
 ```
 
-Cloudflare Pages ではリポジトリのルートで `npm run build` を実行し、`dist/` を配信します。Node.js のバージョンは [.node-version](.node-version)、配信設定は [_headers](public/_headers) と [_redirects](public/_redirects) にあります。
+変更はプルリクエストで提出します。CI を通して `main` にマージすると、Cloudflare Workers Builds が `npm run build` を実行し、Wrangler が `dist/` を配信します。Worker 名とカスタム 404 の設定は [wrangler.jsonc](wrangler.jsonc) にあります。Node.js のバージョンは [.node-version](.node-version)、配信設定は [_headers](public/_headers) と [_redirects](public/_redirects) にあります。
 
 </details>
 

@@ -116,7 +116,10 @@ assert.ok(
 assert.ok(!robots.includes('Disallow: /welcome'), 'robots.txt should not reference removed /welcome')
 assert.ok(!robots.includes('Disallow: /terminal'), 'robots.txt should not reference removed /terminal')
 
-// 6. Legacy static assets & Cloudflare Pages config preserved
+// 6. Legacy static assets & Cloudflare Workers config preserved
+const custom404 = readDist('404.html')
+assert.ok(custom404.includes('FILE_NOT_FOUND'), 'Custom 404 page missing')
+
 assert.ok(existsSync('dist/favicon.ico'), 'dist/favicon.ico missing')
 assert.ok(existsSync('dist/favicon.png'), 'dist/favicon.png missing')
 assert.ok(existsSync('dist/apple-touch-icon.png'), 'dist/apple-touch-icon.png missing')
@@ -184,7 +187,7 @@ assert.ok(
 
 const termsHtml = readDist('terms/index.html')
 assert.ok(termsHtml.includes('localStorage') && termsHtml.includes('sessionStorage'), 'terms should document localStorage & sessionStorage')
-assert.ok(termsHtml.includes('Cloudflare Pages'), 'terms should document Cloudflare Pages')
+assert.ok(termsHtml.includes('Cloudflare Workers'), 'terms should document Cloudflare Workers')
 assert.ok(termsHtml.includes('Google Fonts'), 'terms should document Google Fonts')
 
-console.log('Release SEO, sitemap, robots, Cloudflare Pages config, and RSS /feed checks OK')
+console.log('Release SEO, sitemap, robots, Cloudflare Workers config, and RSS /feed checks OK')

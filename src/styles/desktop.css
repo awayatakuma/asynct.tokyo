@@ -10,6 +10,8 @@
   --safe: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
   --header-h: calc(var(--bar) + var(--safe-top));
+  /* Keep each window at the same desktop origin, regardless of its content. */
+  --window-gap: clamp(14px, 16svh - 78px, 112px);
   --mobile-bottom-clear: calc(124px + var(--safe));
   --z-scenery: -1;
   --z-content: 1;
@@ -205,8 +207,8 @@ main {
   z-index: var(--z-content);
   min-height: 100svh;
   display: grid;
-  place-items: center;
-  padding: calc(var(--header-h) + 1rem) 0 calc(var(--foot) + 1rem);
+  place-items: start center;
+  padding: calc(var(--header-h) + var(--window-gap)) 0 calc(var(--foot) + 1rem);
 }
 .window {
   width: min(68vw, 1130px);
@@ -364,9 +366,8 @@ h1 a:active,
     display: none;
   }
   main {
-    place-items: start center;
-    padding: calc(var(--safe-top) + clamp(86px, 16svh, 158px)) 0
-      var(--mobile-bottom-clear);
+    --window-gap: clamp(6px, 10vw - 29px, 10px);
+    padding-bottom: var(--mobile-bottom-clear);
   }
   .window {
     width: min(90vw, 520px);
@@ -388,7 +389,6 @@ h1 a:active,
 @media (min-width: 761px) {
   main {
     padding-left: 4vw;
-    padding-top: calc(var(--header-h) + 2rem);
   }
   .shortcuts .icon {
     width: min(7vw, 11vh);
@@ -401,11 +401,6 @@ h1 a:active,
     font:
       600 1.35em/1.2 'IBM Plex Mono',
       monospace;
-  }
-}
-@media (max-width: 760px) {
-  main:has(.ready):not(:has(.pick[aria-expanded='true'])) {
-    padding-top: calc(var(--safe-top) + 20svh);
   }
 }
 
