@@ -303,14 +303,19 @@ try {
         const geo = await page.evaluate(() => {
           const h = document.querySelector('header')?.getBoundingClientRect()
           const w = document.querySelector('.window')?.getBoundingClientRect()
+          const footer = document.querySelector('footer').getBoundingClientRect()
           return {
+            footerHeight: footer.height,
+            footerInset: window.innerHeight - footer.bottom,
             headerBottom: h ? Math.round(h.bottom) : 0,
             windowTop: w ? Math.round(w.top) : 0,
             overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
           }
         })
         verify(
-          geo.windowTop >= geo.headerBottom - 1 && !geo.overflow,
+          geo.windowTop >= geo.headerBottom - 1 && !geo.overflow &&
+            Math.abs(geo.windowTop - (page.viewportSize().height * 0.08 + topInset)) < 1 &&
+            geo.footerHeight === 28 && Math.abs(geo.footerInset - bottomInset) < 1,
           `P1-3 safe(${topInset}/${bottomInset}) ${route} overlap: ${JSON.stringify(geo)}`,
         )
 
