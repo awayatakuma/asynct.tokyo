@@ -50,7 +50,7 @@ const { code } = await md.render('```sql\n' + query + '\n```')
           {row.map((value, j) => (
             <td data-field={fields[j]}>
               {section === 'links' && j === 0 ?
-                <a class="external-link" href={externalLinks[i]!.url}>{value}</a> : value}
+                <a class="external-link" href={externalLinks[i]!.url} target="_blank" rel="noopener noreferrer">{value}</a> : value}
             </td>
           ))}
         </tr>

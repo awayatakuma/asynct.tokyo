@@ -216,15 +216,23 @@ const pathLabel =
       </div>
     </header>
     <nav class="shortcuts" aria-label="Desktop">
-      {links.map(([label, url]) => (
-        <a href={url} aria-current={label === current ? 'page' : undefined}>
-          <Icon name={label.toLowerCase()} />
-          <span>
-            {label}
-            {label === 'GitHub' && <b class="link-mark" aria-hidden="true"></b>}
-          </span>
-        </a>
-      ))}
+      {links.map(([label, url]) => {
+        const isExternal = /^https?:\/\//i.test(url)
+        return (
+          <a
+            href={url}
+            aria-current={label === current ? 'page' : undefined}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+          >
+            <Icon name={label.toLowerCase()} />
+            <span>
+              {label}
+              {label === 'GitHub' && <b class="link-mark" aria-hidden="true"></b>}
+            </span>
+          </a>
+        )
+      })}
     </nav>
     <main>
       <section class="window" aria-label={title}>

@@ -252,7 +252,7 @@
 
 @media (max-width: 760px) {
   .page-avatar .window {
-    width: min(94vw, 520px);
+    width: var(--mobile-window-w);
   }
   .studio-shell {
     grid-template-columns: minmax(0, 1fr);

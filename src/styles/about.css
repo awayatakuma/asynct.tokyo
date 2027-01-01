@@ -596,7 +596,7 @@
 
 @media (max-width: 760px) {
   .page-about .window {
-    width: min(92vw, 520px);
+    width: var(--mobile-window-w);
   }
   .about-body {
     grid-template-columns: minmax(0, 1fr);
