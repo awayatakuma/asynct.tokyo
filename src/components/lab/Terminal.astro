@@ -633,7 +633,7 @@ const QUICK_COMMANDS: readonly string[] = [
 
   @media (max-width: 760px) {
     :global(.page-lab-d .window) {
-      width: min(94vw, 520px);
+      width: var(--mobile-window-w);
     }
     .term-shell {
       grid-template-columns: minmax(0, 1fr);

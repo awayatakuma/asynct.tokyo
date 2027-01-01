@@ -131,6 +131,12 @@ function postprocessHtml(html: string): string {
   // Wrap tables for horizontal scroll on narrow mobile screens
   out = out.replace(/<table>([\s\S]*?)<\/table>/g, '<div class="table-wrap"><table>$1</table></div>')
 
+  // Ensure all external links in article prose open in a new tab safely
+  out = out.replace(
+    /<a\b(?![^>]*\btarget=)([^>]*\bhref="https?:\/\/[^"]+"[^>]*)>/gi,
+    '<a$1 target="_blank" rel="noopener noreferrer">',
+  )
+
   // Add lazy decoding on article images
   out = out.replace(/<img /g, '<img loading="lazy" decoding="async" ')
 

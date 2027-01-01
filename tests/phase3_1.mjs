@@ -289,6 +289,7 @@ try {
     page.on('pageerror', (e) => failures.push('p1-3: ' + e.message))
 
     for (const [topInset, bottomInset] of insets) {
+      let expectedMobileWinWidth = null
       for (const route of routes) {
         await page.goto(base + route, { waitUntil: 'load' })
         await page.evaluate(
@@ -311,9 +312,15 @@ try {
             footerLinkClearance: footerLink ? window.innerHeight - footerLink.bottom : 0,
             headerBottom: h ? Math.round(h.bottom) : 0,
             windowTop: w ? Math.round(w.top) : 0,
+            windowWidth: w ? Math.round(w.width * 10) / 10 : 0,
             overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
           }
         })
+        if (expectedMobileWinWidth === null) expectedMobileWinWidth = geo.windowWidth
+        verify(
+          Math.abs(geo.windowWidth - expectedMobileWinWidth) < 1,
+          `P1-3 mobile window width mismatch on ${route}: got ${geo.windowWidth}, expected ${expectedMobileWinWidth}`,
+        )
         verify(
           geo.windowTop >= geo.headerBottom - 1 && !geo.overflow &&
             Math.abs(geo.windowTop - (page.viewportSize().height * 0.08 + topInset)) < 1 &&

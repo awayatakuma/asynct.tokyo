@@ -12,6 +12,7 @@
   --header-h: calc(var(--bar) + var(--safe-top));
   /* Keep each window at the same desktop origin, regardless of its content. */
   --window-gap: clamp(14px, 16svh - 78px, 112px);
+  --mobile-window-w: min(94vw, 520px);
   --mobile-bottom-clear: calc(124px + var(--safe));
   --z-scenery: -1;
   --z-content: 1;
@@ -375,7 +376,7 @@ h1 a:active,
     padding-bottom: var(--mobile-bottom-clear);
   }
   .window {
-    width: min(90vw, 520px);
+    width: var(--mobile-window-w);
     padding: 4px;
     border-width: 2px;
     border-radius: 9px;
