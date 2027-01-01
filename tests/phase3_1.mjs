@@ -304,9 +304,11 @@ try {
           const h = document.querySelector('header')?.getBoundingClientRect()
           const w = document.querySelector('.window')?.getBoundingClientRect()
           const footer = document.querySelector('footer').getBoundingClientRect()
+          const footerLink = document.querySelector('footer a')?.getBoundingClientRect()
           return {
             footerHeight: footer.height,
-            footerInset: window.innerHeight - footer.bottom,
+            footerGap: Math.abs(window.innerHeight - footer.bottom),
+            footerLinkClearance: footerLink ? window.innerHeight - footerLink.bottom : 0,
             headerBottom: h ? Math.round(h.bottom) : 0,
             windowTop: w ? Math.round(w.top) : 0,
             overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
@@ -315,7 +317,9 @@ try {
         verify(
           geo.windowTop >= geo.headerBottom - 1 && !geo.overflow &&
             Math.abs(geo.windowTop - (page.viewportSize().height * 0.08 + topInset)) < 1 &&
-            geo.footerHeight === 28 && Math.abs(geo.footerInset - bottomInset) < 1,
+            Math.abs(geo.footerHeight - (28 + bottomInset)) < 1 &&
+            geo.footerGap < 1 &&
+            geo.footerLinkClearance >= bottomInset - 1,
           `P1-3 safe(${topInset}/${bottomInset}) ${route} overlap: ${JSON.stringify(geo)}`,
         )
 
