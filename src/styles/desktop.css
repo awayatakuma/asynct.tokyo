@@ -10,8 +10,6 @@
   --safe: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
   --header-h: calc(var(--bar) + var(--safe-top));
-  /* Keep each window at the same desktop origin, regardless of its content. */
-  --window-gap: clamp(14px, 16svh - 78px, 112px);
   --mobile-window-w: min(94vw, 520px);
   --mobile-bottom-clear: calc(124px + var(--safe));
   --z-scenery: -1;
@@ -209,7 +207,6 @@ main {
   min-height: 100svh;
   display: grid;
   place-items: start center;
-  padding: calc(var(--header-h) + var(--window-gap)) 0 calc(var(--foot) + 1rem);
 }
 .window {
   width: min(68vw, 1130px);
@@ -394,7 +391,13 @@ h1 a:active,
 
 @media (min-width: 761px) {
   main {
-    padding-left: 4vw;
+    align-items: center;
+    padding: calc(var(--header-h) + 1rem) 0 calc(var(--foot) + 1rem) 4vw;
+  }
+  /* Blog and legal documents keep their reading position. */
+  .page-blog main {
+    align-items: start;
+    padding-top: calc(var(--header-h) + clamp(14px, 16svh - 78px, 112px));
   }
   .shortcuts .icon {
     width: min(7vw, 11vh);
