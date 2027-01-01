@@ -28,6 +28,10 @@ import '../styles/about.css'
       </div>
     </div>
     <div class="about-tabs">
+      <!-- Reserve the scroll pane before deferred modules and fonts load. -->
+      <script is:inline>
+        document.currentScript.parentElement.classList.add('tabs-ready')
+      </script>
       <div class="tab-list" role="tablist" aria-label="About sections">
         <a
           id="tab-history"
@@ -223,7 +227,6 @@ import '../styles/about.css'
           }
         }
         if (panelsBox) panelsBox.scrollTop = 0
-        root.classList.add('tabs-ready')
         requestAnimationFrame(syncScrollCue)
       }
 

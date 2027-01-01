@@ -560,6 +560,31 @@ try {
     console.log('6. Multi-viewport layout matrix (7 viewports x 10 pages) OK')
   }
 
+  // Compare the parser-only layout with the interactive one. Blocking module
+  // downloads keeps the pre-initialization frame observable even on fast CI.
+  {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+    const geometry = async (route) => {
+      await page.goto(base + route)
+      await page.evaluate(() => document.fonts.ready)
+      return page.locator('main .window').boundingBox()
+    }
+    for (const route of ['/about', '/works#mikanos']) {
+      await page.route('**/*.js', (request) => request.abort())
+      const initial = await geometry(route)
+      if (route.startsWith('/works')) {
+        verify(await page.locator('#panel-mikanos').isVisible(), 'initial work selection')
+      }
+      await page.unroute('**/*.js')
+      const ready = await geometry(route)
+      verify(
+        Math.abs(initial.y - ready.y) < 1 && Math.abs(initial.height - ready.height) < 1,
+        `${route} shifted while modules loaded: ${initial.height} to ${ready.height}`,
+      )
+    }
+    await page.close()
+  }
+
   assert.deepEqual(failures, [])
   console.log('Phase 3 regression suite passed!')
 } finally {

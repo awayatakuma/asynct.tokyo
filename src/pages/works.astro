@@ -84,6 +84,36 @@ const samples = [
         </article>
       </div>
     ))}
+    <!-- Lay out one project before the interactive module loads. -->
+    <script is:inline>
+      function selectWorkPanel() {
+        const aliases = {
+          'asynct(vrm)': 'async_vrm',
+          asynctvrm: 'async_vrm',
+          'asynct-vrm': 'async_vrm',
+          'asynct.tokyo': 'portfolio',
+          'asynctp.tokyo': 'portfolio',
+          asyncttokyo: 'portfolio',
+        }
+        let key = location.hash.slice(1).toLowerCase()
+        try {
+          key = decodeURIComponent(key)
+        } catch {}
+        const explorer = document.querySelector('.explorer')
+        const picks = [...explorer.querySelectorAll('.pick')]
+        const index = Math.max(0, picks.findIndex(pick => pick.id === (aliases[key] ?? key)))
+        for (const pick of picks) {
+          const active = pick === picks[index]
+          pick.setAttribute('aria-expanded', String(active))
+          const article = pick.nextElementSibling
+          article.hidden = !active
+          if (active) article.scrollTop = 0
+        }
+        explorer.classList.add('ready')
+        return index
+      }
+      selectWorkPanel()
+    </script>
   </div>
   <div class="terminal summary-strip" aria-hidden="true">
     <div>
@@ -100,14 +130,7 @@ const samples = [
   const choices = Array.from(list.querySelectorAll<HTMLAnchorElement>('.pick'))
   const [prev, next] =
     document.querySelectorAll<HTMLAnchorElement>('.toolbar a')
-  const aliases: Record<string, string> = {
-    'asynct(vrm)': 'async_vrm',
-    asynctvrm: 'async_vrm',
-    'asynct-vrm': 'async_vrm',
-    'asynct.tokyo': 'portfolio',
-    'asynctp.tokyo': 'portfolio',
-    asyncttokyo: 'portfolio',
-  }
+  declare function selectWorkPanel(): number
   const mobile = matchMedia('(max-width: 760px)')
   const syncScrollCue = (article: HTMLElement) => {
     const scrollable = article.scrollHeight > article.clientHeight + 8
@@ -126,27 +149,10 @@ const samples = [
       )
   }
   function select(reveal = false) {
-    let key = location.hash.slice(1).toLowerCase()
-    try {
-      key = decodeURIComponent(key)
-    } catch {}
-    const index = Math.max(
-      0,
-      choices.findIndex((a) => a.id === (aliases[key] ?? key)),
-    )
+    const index = selectWorkPanel()
     const pick = choices[index]
-    for (const a of choices) {
-      const active = a === pick
-      a.setAttribute('aria-expanded', String(active))
-      const art = a.nextElementSibling as HTMLElement
-      art.toggleAttribute('hidden', !active)
-      if (active) {
-        art.scrollTop = 0
-      }
-    }
     prev.href = choices.at(index - 1)!.hash
     next.href = choices[(index + 1) % choices.length].hash
-    list.classList.add('ready')
     const activeArticle = pick.nextElementSibling as HTMLElement
     requestAnimationFrame(() => syncScrollCue(activeArticle))
     if (reveal && mobile.matches) {
