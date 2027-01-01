@@ -75,6 +75,7 @@ const pathLabel =
     <meta name="robots" content={robots} />
     <meta name="description" content={description} />
     <title>{pageTitle}</title>
+    {current === 'About' && <link rel="preload" as="image" href="/about.webp" />}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -213,6 +214,9 @@ const pathLabel =
           <Icon name="wave" />
         </button>
         <time aria-label="Tokyo time">JST</time>
+        <script is:inline>
+          updateClock()
+        </script>
       </div>
     </header>
     <nav class="shortcuts" aria-label="Desktop">

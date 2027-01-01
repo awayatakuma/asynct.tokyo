@@ -506,14 +506,27 @@ try {
           const h1 = document.querySelector('main h1')?.getBoundingClientRect()
           const headerCoversH1 =
             header && h1 ? h1.top < header.bottom - 2 : false
-          const top = document.querySelector('main .window').getBoundingClientRect().top
-          return { overflow, headerCoversH1, top }
+          const win = document.querySelector('main .window').getBoundingClientRect()
+          const main = document.querySelector('main').getBoundingClientRect()
+          const footer = document.querySelector('footer').getBoundingClientRect()
+          return {
+            overflow, headerCoversH1, top: win.top,
+            above: win.top - main.top - header.height,
+            below: main.bottom - win.bottom - footer.height,
+          }
         })
-        windowTop ??= check.top
-        verify(
-          Math.abs(check.top - windowTop) < 1,
-          `matrix ${width}x${height} ${route} window top ${check.top}, expected ${windowTop}`,
-        )
+        if (width <= 760 || route.startsWith('/blog') || route === '/terms') {
+          windowTop ??= check.top
+          verify(
+            Math.abs(check.top - windowTop) < 1,
+            `matrix ${width}x${height} ${route} window top ${check.top}, expected ${windowTop}`,
+          )
+        } else {
+          verify(
+            check.above > 0 && Math.abs(check.above - check.below) < 1,
+            `matrix ${width}x${height} ${route} gaps ${check.above} / ${check.below}`,
+          )
+        }
         verify(
           !check.overflow,
           `matrix ${width}x${height} ${route} horizontal overflow`,
@@ -545,6 +558,31 @@ try {
       await page.close()
     }
     console.log('6. Multi-viewport layout matrix (7 viewports x 10 pages) OK')
+  }
+
+  // Compare the parser-only layout with the interactive one. Blocking module
+  // downloads keeps the pre-initialization frame observable even on fast CI.
+  {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+    const geometry = async (route) => {
+      await page.goto(base + route)
+      await page.evaluate(() => document.fonts.ready)
+      return page.locator('main .window').boundingBox()
+    }
+    for (const route of ['/about', '/works#mikanos']) {
+      await page.route('**/*.js', (request) => request.abort())
+      const initial = await geometry(route)
+      if (route.startsWith('/works')) {
+        verify(await page.locator('#panel-mikanos').isVisible(), 'initial work selection')
+      }
+      await page.unroute('**/*.js')
+      const ready = await geometry(route)
+      verify(
+        Math.abs(initial.y - ready.y) < 1 && Math.abs(initial.height - ready.height) < 1,
+        `${route} shifted while modules loaded: ${initial.height} to ${ready.height}`,
+      )
+    }
+    await page.close()
   }
 
   assert.deepEqual(failures, [])
