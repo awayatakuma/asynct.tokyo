@@ -12,6 +12,7 @@
   --header-h: calc(var(--bar) + var(--safe-top));
   /* Keep each window at the same desktop origin, regardless of its content. */
   --window-gap: clamp(14px, 16svh - 78px, 112px);
+  --mobile-window-w: min(94vw, 520px);
   --mobile-bottom-clear: calc(124px + var(--safe));
   --z-scenery: -1;
   --z-content: 1;
@@ -305,14 +306,15 @@ h1 a:active,
     position: fixed;
     left: 0;
     right: 0;
-    /* Keep the home indicator outside the footer panel. */
-    bottom: var(--safe);
-    height: 28px;
-    padding: 0 12px;
+    /* Anchor flush to the screen bottom while keeping links clear of the home indicator. */
+    bottom: 0;
+    height: calc(28px + var(--safe));
+    padding: 0 12px var(--safe);
     gap: 1.1em;
     justify-content: center;
     font-size: 12.5px;
     border-top: var(--line);
+    border-bottom: none;
     z-index: var(--z-footer);
   }
   footer a {
@@ -374,7 +376,7 @@ h1 a:active,
     padding-bottom: var(--mobile-bottom-clear);
   }
   .window {
-    width: min(90vw, 520px);
+    width: var(--mobile-window-w);
     padding: 4px;
     border-width: 2px;
     border-radius: 9px;

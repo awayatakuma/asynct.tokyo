@@ -15,6 +15,10 @@ const processor = await createSatteriMarkdownProcessor({
 // Strip the top `# ...` heading since it's rendered in the frontmatter header
 const body = content.trimStart().replace(/^#\s+.+\r?\n+/, '')
 const rendered = await processor.render(body)
+const termsHtml = rendered.code.replace(
+  /<a\b(?![^>]*\btarget=)([^>]*\bhref="https?:\/\/[^"]+"[^>]*)>/gi,
+  '<a$1 target="_blank" rel="noopener noreferrer">',
+)
 const title = String(data.title || '利用規約・プライバシーポリシー')
 const updatedAt = String(data.updatedAt || '2025-07-06')
 const summary = String(
@@ -52,7 +56,7 @@ const summary = String(
           </div>
           <h2 class="blog-article-title">{title}</h2>
         </div>
-        <div class="blog-prose" set:html={rendered.code} />
+        <div class="blog-prose" set:html={termsHtml} />
       </div>
     </article>
   </div>

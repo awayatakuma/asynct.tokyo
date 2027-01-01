@@ -132,7 +132,7 @@ import Desktop from '../layouts/Desktop.astro'
   }
   @media (max-width: 760px) {
     :global(.page-404 .window) {
-      width: min(92vw, 480px);
+      width: var(--mobile-window-w);
     }
     .notfound-shell {
       grid-template-columns: minmax(0, 1fr);

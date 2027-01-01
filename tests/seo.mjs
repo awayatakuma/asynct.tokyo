@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { load } from 'cheerio'
 
 const SITE = 'https://asynct.tokyo'
 
@@ -189,5 +191,33 @@ const termsHtml = readDist('terms/index.html')
 assert.ok(termsHtml.includes('localStorage') && termsHtml.includes('sessionStorage'), 'terms should document localStorage & sessionStorage')
 assert.ok(termsHtml.includes('Cloudflare Workers'), 'terms should document Cloudflare Workers')
 assert.ok(termsHtml.includes('Google Fonts'), 'terms should document Google Fonts')
+
+// 8. Every external link across all generated HTML pages must open in a new tab safely
+const walkHtml = (dir, out = []) => {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name)
+    if (statSync(p).isDirectory()) walkHtml(p, out)
+    else if (p.endsWith('.html')) out.push(p)
+  }
+  return out
+}
+const badExternalLinks = []
+for (const file of walkHtml('dist')) {
+  const $ = load(readFileSync(file, 'utf8'))
+  $('a[href]').each((_, el) => {
+    const href = $(el).attr('href') || ''
+    if (!/^https?:\/\//i.test(href)) return
+    const target = $(el).attr('target') || ''
+    const rel = $(el).attr('rel') || ''
+    if (target !== '_blank' || !rel.includes('noopener')) {
+      badExternalLinks.push(`${file} -> ${href}`)
+    }
+  })
+}
+assert.deepEqual(
+  badExternalLinks,
+  [],
+  `External links missing target=_blank/noopener: ${badExternalLinks.slice(0, 5).join(', ')}`,
+)
 
 console.log('Release SEO, sitemap, robots, Cloudflare Workers config, and RSS /feed checks OK')

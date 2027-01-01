@@ -728,7 +728,7 @@
 
 @media (max-width: 760px) {
   .page-blog .window {
-    width: min(94vw, 560px);
+    width: var(--mobile-window-w);
   }
   .blog-shell {
     padding: 0.72rem;

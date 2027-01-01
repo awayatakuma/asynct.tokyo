@@ -542,7 +542,7 @@ const LOOK_PRESETS: ReadonlyArray<{ dir: number; arrow: string; label: string }>
 
   @media (max-width: 760px) {
     :global(.page-lab-b .window) {
-      width: min(94vw, 520px);
+      width: var(--mobile-window-w);
     }
     .pet-panel {
       padding: 0.65rem;

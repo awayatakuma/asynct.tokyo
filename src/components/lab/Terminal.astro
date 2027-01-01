@@ -64,6 +64,7 @@ const serializedPayload = JSON.stringify(terminalPayload).replace(/</g, '\\u003c
 
 const QUICK_COMMANDS: readonly string[] = [
   'help',
+  'whoami',
   'chibi summon',
   'chibi bye',
   'theme day',
@@ -633,7 +634,7 @@ const QUICK_COMMANDS: readonly string[] = [
 
   @media (max-width: 760px) {
     :global(.page-lab-d .window) {
-      width: min(94vw, 520px);
+      width: var(--mobile-window-w);
     }
     .term-shell {
       grid-template-columns: minmax(0, 1fr);
