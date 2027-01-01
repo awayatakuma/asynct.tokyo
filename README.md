@@ -65,9 +65,22 @@ For a quick check after building, run the same tests as CI without starting a br
 npm run test:content && npm run test:seo && npm run test:dialogue
 ```
 
-## Deployment
+## Development workflow
 
-[GitHub Actions](.github/workflows/ci.yml) checks pull requests and pushes to `main`. Cloudflare Workers Builds creates branch previews and deploys `dist/` on merge to `main`.
+| Branch | Changes | Cloudflare Workers Builds |
+| --- | --- | --- |
+| `develop` | Push directly for solo work. Merge parallel work through PRs. | Preview |
+| `main` | Release via a PR from `develop` after CI passes. | Production |
+
+```sh
+git fetch origin
+git switch develop
+git pull --ff-only origin develop
+```
+
+[GitHub Actions](.github/workflows/ci.yml) checks pushes and PRs targeting either branch. Use merge commits to preserve shared history. After a release, fast-forward `develop` to the new `main` before starting the next change.
+
+For concurrent work, give each task its own branch, worktree, and preview port. See [AGENTS.md](AGENTS.md) for commands and handoff instructions.
 
 [Wrangler configuration](wrangler.jsonc) · [HTTP headers](public/_headers) · [Redirects](public/_redirects)
 
